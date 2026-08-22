@@ -18,7 +18,13 @@
  */
 package dev.instanthorizons;
 
+import com.seibel.distanthorizons.api.DhApi;
+import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiLevelLoadEvent;
+import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiEventParam;
+import com.seibel.distanthorizons.api.objects.DhApiResult;
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -26,6 +32,12 @@ import org.apache.logging.log4j.Logger;
  * Entry point. Binds the Distant Horizons level-load event and registers an
  * {@link dev.instanthorizons.InstantHorizonsWorldGenerator} for each vanilla
  * overworld server level.
+ *
+ * <p>Registration is per level (Stage 0.4 spike): {@code DhApiLevelLoadEvent}
+ * fires synchronously during level load, well inside the ~500 ms window before
+ * DH picks a generator for the level's world gen queue. Levels we do not
+ * register for (nether/end, client-side level wrappers) fall back to DH's own
+ * BatchGenerator.
  */
 public class InstantHorizonsMod implements ModInitializer
 {
@@ -39,6 +51,45 @@ public class InstantHorizonsMod implements ModInitializer
 			LOGGER.info("[IH] disabled via -Dinstanthorizons.disable=true; NOT registering any world generator override (control run)");
 			return;
 		}
-		LOGGER.info("[IH] initializing");
+
+		LOGGER.info("[IH] initializing (DH API "
+				+ DhApi.getApiMajorVersion() + "." + DhApi.getApiMinorVersion() + "." + DhApi.getApiPatchVersion()
+				+ ", DH mod " + DhApi.getModVersion() + ")");
+
+		DhApi.events.bind(DhApiLevelLoadEvent.class, new DhApiLevelLoadEvent()
+		{
+			@Override
+			public void onLevelLoad(DhApiEventParam<EventParam> event)
+			{
+				String levelName = event.value.levelWrapper.getDhIdentifier();
+
+				// Only the vanilla overworld, and only server-side level wrappers
+				// (on an integrated server the event also fires for the client
+				// level wrapper; world gen is driven by the server level).
+				if (!(event.value.levelWrapper.getWrappedMcObject() instanceof ServerLevel serverLevel))
+				{
+					LOGGER.info("[IH] skipping non-server level [" + levelName + "]");
+					return;
+				}
+				if (serverLevel.dimension() != Level.OVERWORLD)
+				{
+					LOGGER.info("[IH] skipping non-overworld level [" + levelName + "] (DH's own generator handles it)");
+					return;
+				}
+
+				InstantHorizonsWorldGenerator generator = new InstantHorizonsWorldGenerator(event.value.levelWrapper, serverLevel);
+				DhApiResult<Void> result = DhApi.worldGenOverrides.registerWorldGeneratorOverride(event.value.levelWrapper, generator);
+				if (result.success)
+				{
+					LOGGER.info("[IH] registered world generator override for level [" + levelName + "]"
+							+ " (seed [" + serverLevel.getSeed() + "], seaLevel [" + serverLevel.getSeaLevel() + "],"
+							+ " y [" + serverLevel.getMinY() + ".." + serverLevel.getMaxY() + "])");
+				}
+				else
+				{
+					LOGGER.error("[IH] FAILED to register world generator override for level [" + levelName + "]: " + result.message);
+				}
+			}
+		});
 	}
 }

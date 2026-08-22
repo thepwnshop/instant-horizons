@@ -1,0 +1,111 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // MC 26.2 ships unobfuscated (mojmap names in the jar itself), no mappings line --
+    // same setup as the dh-api-spike / phase0-stride-experiment reference projects.
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Full DH mod jar: compile-time API + runtime mod (discovered on the dev
+    // classpath by fabric-loader). DH JiJ-bundles the entire Fabric API, so no
+    // separate fabric-api dependency is needed.
+    implementation "maven.modrinth:distanthorizons:${project.dh_version}"
+}
+
+def targetJavaVersion = 25
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+}
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = targetJavaVersion
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+loom {
+    runs {
+        server {
+            runDir 'run'
+            vmArg '-Xmx8G'
+            // control-run switch (DH's own BatchGenerator runs instead of ours):
+            //   gradlew runServer -Dinstanthorizons.disable=true
+            // (visible to the build script because org.gradle.daemon=false)
+            if (System.getProperty('instanthorizons.disable') != null) {
+                vmArg '-Dinstanthorizons.disable=true'
+            }
+        }
+        client {
+            runDir 'runClient'
+            vmArg '-Xmx8G'
+            // dev-only screenshot automation: after joining a world, wait N
+            // seconds, capture screenshots at a few intervals, then quit.
+            //   gradlew runClient -Dinstanthorizons.autoScreenshot=60
+            if (System.getProperty('instanthorizons.autoScreenshot') != null) {
+                vmArg "-Dinstanthorizons.autoScreenshot=${System.getProperty('instanthorizons.autoScreenshot')}"
+            }
+            if (System.getProperty('instanthorizons.quickPlayWorld') != null) {
+                programArgs '--quickPlaySingleplayer', System.getProperty('instanthorizons.quickPlayWorld')
+            }
+            programArgs '--width', '1920', '--height', '1080'
+        }
+    }
+}
+
+// Prepare the server run dir: accept EULA, write server.properties with RCON
+// enabled so the (headless) verification harness can issue `/dh pregen ...`.
+// Seed 8675309 matches the phase0 ground-truth dataset.
+tasks.register('prepareServerRun') {
+    def runDirFile = new File(projectDir, 'run')
+    doLast {
+        runDirFile.mkdirs()
+        new File(runDirFile, 'eula.txt').text = 'eula=true\n'
+        new File(runDirFile, 'server.properties').text = """\
+level-seed=8675309
+level-name=world
+online-mode=false
+spawn-protection=0
+max-tick-time=-1
+sync-chunk-writes=false
+view-distance=4
+simulation-distance=4
+server-port=25899
+enable-rcon=true
+rcon.port=25898
+rcon.password=dhspike
+motd=instant horizons stage1
+"""
+    }
+}
+
+tasks.named('runServer') {
+    dependsOn 'prepareServerRun'
+}

@@ -1,0 +1,16 @@
+# Gradle / build
+.gradle/
+build/
+out/
+
+# Dev run directories (worlds, logs, DH sqlite databases)
+run/
+runClient/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Large verification intermediates (kept out of git; evidence summaries live in stage1-evidence/)
+tools/work/

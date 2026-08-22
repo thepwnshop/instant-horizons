@@ -47,14 +47,25 @@ def parse_mapping(raw):
 
 
 def classify(entries):
-    """entry index -> 'air' | 'water' | 'solid'"""
+    """entry index -> 'air' | 'water' | 'cover' | 'solid'
+
+    'cover' = blocks that sit ON the terrain surface rather than being the
+    terrain itself: our Stage 2 vegetation (leaves/logs), snow layers and ice
+    caps. The ground truth (phase0 SURFACE-status heightmaps) predates
+    features, so counting canopy tops as "surface" would corrupt the
+    terrain-shape comparison. snow_block is deliberately 'solid': the truth
+    surface rules place it as the actual surface in snowy peak biomes."""
     kinds = []
     for e in entries:
         serial = e.split("_DH-BSW_")[-1]
+        name = serial.split("_STATE_")[0].split("{")[0]
         if serial.startswith("AIR"):
             kinds.append("air")
-        elif serial.startswith("minecraft:water"):
+        elif name.startswith("minecraft:water"):
             kinds.append("water")
+        elif (name.endswith("_leaves") or name.endswith("_log")
+              or name == "minecraft:snow" or name == "minecraft:ice"):
+            kinds.append("cover")
         else:
             kinds.append("solid")
     return kinds

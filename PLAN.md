@@ -32,6 +32,8 @@
 
 **Gate G1:** screenshots + timing delivered. Landmasses recognizable vs the known seed map; no crashes over a 30-minute session.
 
+**G1 RESULT (2026-08-21): PASS.** Visible horizon at DH RD 512 filled **40 s** after world join (screenshots in stage1-evidence/); accuracy vs truth median 1 block, p90 2-3; 2.3× vs DH's generator at r64 (caveats in EVIDENCE.md). Nuance: full pregen-to-disk was 624 s — our sampling accounts for only ~43 s of that on 16 threads (~7%); the rest is DH-side ingestion (zstd + sqlite + mips at ~2,400 cps). The player-experienced target is met; batch-pregen throughput is DH-bound and out of our control. Key integration discoveries in EVIDENCE.md §6 (DH does NOT re-light API terrain — carry skyLight 15; DataFormatVersion 2 blob layout; client-wrapper level-load filtering).
+
 ---
 
 ## Stage 2 — Make it look like Minecraft (~2-3 weeks)

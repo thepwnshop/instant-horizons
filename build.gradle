@@ -51,6 +51,18 @@ processResources {
     }
 }
 
+// Forward every -Dinstanthorizons.* property from the gradlew command line into
+// the game JVM (works because org.gradle.daemon=false). Covers the disable
+// switch, the auto-screenshot family, etc. without per-key plumbing.
+def forwardModProperties = { run ->
+    System.properties.each { k, v ->
+        String key = k.toString()
+        if (key.startsWith('instanthorizons.')) {
+            run.vmArg "-D${key}=${v}"
+        }
+    }
+}
+
 loom {
     runs {
         server {
@@ -58,26 +70,16 @@ loom {
             vmArg '-Xmx8G'
             // control-run switch (DH's own BatchGenerator runs instead of ours):
             //   gradlew runServer -Dinstanthorizons.disable=true
-            // (visible to the build script because org.gradle.daemon=false)
-            if (System.getProperty('instanthorizons.disable') != null) {
-                vmArg '-Dinstanthorizons.disable=true'
-            }
+            forwardModProperties(delegate)
         }
         client {
             runDir 'runClient'
             vmArg '-Xmx8G'
-            // dev-only screenshot automation: after joining a world, wait N
-            // seconds, capture screenshots at a few intervals, then quit.
-            //   gradlew runClient -Dinstanthorizons.autoScreenshot=60
-            if (System.getProperty('instanthorizons.autoScreenshot') != null) {
-                vmArg "-Dinstanthorizons.autoScreenshot=${System.getProperty('instanthorizons.autoScreenshot')}"
-            }
-            if (System.getProperty('instanthorizons.autoScreenshotIntervalMs') != null) {
-                vmArg "-Dinstanthorizons.autoScreenshotIntervalMs=${System.getProperty('instanthorizons.autoScreenshotIntervalMs')}"
-            }
-            if (System.getProperty('instanthorizons.autoScreenshotVantage') != null) {
-                vmArg "-Dinstanthorizons.autoScreenshotVantage=${System.getProperty('instanthorizons.autoScreenshotVantage')}"
-            }
+            // dev-only screenshot automation, see AutoScreenshot.java:
+            //   gradlew runClient -Dinstanthorizons.autoScreenshot=30 \
+            //     -Dinstanthorizons.autoScreenshotScript=path/to/vantages.txt \
+            //     -Dinstanthorizons.quickPlayWorld=worldName
+            forwardModProperties(delegate)
             if (System.getProperty('instanthorizons.quickPlayWorld') != null) {
                 programArgs '--quickPlaySingleplayer', System.getProperty('instanthorizons.quickPlayWorld')
             }
@@ -88,14 +90,16 @@ loom {
 
 // Prepare the server run dir: accept EULA, write server.properties with RCON
 // enabled so the (headless) verification harness can issue `/dh pregen ...`.
-// Seed 8675309 matches the phase0 ground-truth dataset.
+// Default seed 8675309 matches the phase0 ground-truth dataset; the Stage 2
+// A/B harness overrides it with -Dinstanthorizons.seed=<seed>.
 tasks.register('prepareServerRun') {
     def runDirFile = new File(projectDir, 'run')
+    def seed = System.getProperty('instanthorizons.seed', '8675309')
     doLast {
         runDirFile.mkdirs()
         new File(runDirFile, 'eula.txt').text = 'eula=true\n'
         new File(runDirFile, 'server.properties').text = """\
-level-seed=8675309
+level-seed=${seed}
 level-name=world
 online-mode=false
 spawn-protection=0

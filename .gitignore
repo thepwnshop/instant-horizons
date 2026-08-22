@@ -15,3 +15,11 @@ runClient/
 # Large verification intermediates (kept out of git; evidence summaries live in stage1-evidence/)
 tools/work/
 run-*.log
+
+# Stage 2 eval harness intermediates: cached DH sqlite DBs, world templates,
+# raw captures and server/client logs are bulky and reproducible; the sheets
+# (stage2-evidence/sheets/) + vantage lists + EVIDENCE.md are the committed evidence.
+stage2-evidence/db/
+stage2-evidence/worlds/
+stage2-evidence/captures/
+stage2-evidence/logs/

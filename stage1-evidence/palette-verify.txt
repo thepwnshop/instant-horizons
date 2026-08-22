@@ -1,0 +1,36 @@
+=== ours-r512-final ===
+FullData rows: 73518
+  DetailLevel 0: 65537 rows, PosX [-127..128], PosZ [-128..128]
+  DetailLevel 1: 5963 rows, PosX [-54..53], PosZ [-54..53]
+  DetailLevel 2: 1485 rows, PosX [-27..26], PosZ [-27..26]
+  DetailLevel 3: 378 rows, PosX [-13..13], PosZ [-13..13]
+  DetailLevel 4: 105 rows, PosX [-7..6], PosZ [-7..6]
+  DetailLevel 5: 28 rows, PosX [-3..3], PosZ [-3..3]
+  DetailLevel 6: 10 rows, PosX [-2..1], PosZ [-2..1]
+  DetailLevel 7: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 8: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 9: 4 rows, PosX [-1..0], PosZ [-1..0]
+Distinct (CompressionMode, DataFormatVersion): [(4, 2)]
+Mapping blobs decoded: 73518
+Rows whose mapping contains diamond_block or gold_block: 0
+Marker hit counts (rows containing marker):
+  diamond_block: 0
+  gold_block: 0
+  minecraft:stone: 73518
+  grass_block: 53085
+  dirt: 3
+  water: 55902
+  plains: 73518
+Top 12 blockstate mapping entries across all rows:
+   73523  AIR
+   73521  minecraft:stone_STATE_
+   57713  minecraft:sand_STATE_
+   55906  minecraft:water_STATE_
+   53090  minecraft:grass_block_STATE_
+      40  minecraft:leaf_litter_STATE_
+      27  minecraft:oak_leaves_STATE_
+      15  minecraft:birch_leaves_STATE_
+       7  minecraft:oak_fence_STATE_
+       6  minecraft:rail_STATE_
+       6  minecraft:glow_lichen_STATE_
+       5  minecraft:bedrock_STATE_

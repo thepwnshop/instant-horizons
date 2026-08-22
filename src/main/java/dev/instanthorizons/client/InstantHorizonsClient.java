@@ -30,6 +30,6 @@ public class InstantHorizonsClient implements ClientModInitializer
 	@Override
 	public void onInitializeClient()
 	{
-		// screenshot automation is added in task 1.4
+		AutoScreenshot.startIfEnabled();
 	}
 }

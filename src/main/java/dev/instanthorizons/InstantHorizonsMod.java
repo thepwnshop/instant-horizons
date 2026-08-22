@@ -83,7 +83,8 @@ public class InstantHorizonsMod implements ModInitializer
 				{
 					LOGGER.info("[IH] registered world generator override for level [" + levelName + "]"
 							+ " (seed [" + serverLevel.getSeed() + "], seaLevel [" + serverLevel.getSeaLevel() + "],"
-							+ " y [" + serverLevel.getMinY() + ".." + serverLevel.getMaxY() + "])");
+							+ " y [" + serverLevel.getMinY() + ".." + serverLevel.getMaxY() + "],"
+							+ " spawn [" + serverLevel.getRespawnData().pos().getX() + "," + serverLevel.getRespawnData().pos().getZ() + "])");
 				}
 				else
 				{

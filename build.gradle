@@ -72,6 +72,12 @@ loom {
             if (System.getProperty('instanthorizons.autoScreenshot') != null) {
                 vmArg "-Dinstanthorizons.autoScreenshot=${System.getProperty('instanthorizons.autoScreenshot')}"
             }
+            if (System.getProperty('instanthorizons.autoScreenshotIntervalMs') != null) {
+                vmArg "-Dinstanthorizons.autoScreenshotIntervalMs=${System.getProperty('instanthorizons.autoScreenshotIntervalMs')}"
+            }
+            if (System.getProperty('instanthorizons.autoScreenshotVantage') != null) {
+                vmArg "-Dinstanthorizons.autoScreenshotVantage=${System.getProperty('instanthorizons.autoScreenshotVantage')}"
+            }
             if (System.getProperty('instanthorizons.quickPlayWorld') != null) {
                 programArgs '--quickPlaySingleplayer', System.getProperty('instanthorizons.quickPlayWorld')
             }

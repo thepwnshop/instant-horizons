@@ -1,0 +1,88 @@
+detail-0 rows overlapping truth square: 2401
+sampled step=4; spawn-region columns excluded: 2304; empty columns: 0
+{
+  "stride4_ring(<=1024)": {
+    "all": {
+      "columns": 259840,
+      "meanAbsError": 1.14,
+      "meanSignedError": -0.62,
+      "medianAbsError": 1,
+      "p90AbsError": 2,
+      "p99AbsError": 6,
+      "maxAbsError": 148,
+      "pctWithin1": 73.3,
+      "pctWithin2": 93.0,
+      "pctWithin4": 98.4,
+      "pctWithin8": 99.4
+    },
+    "landOnly": {
+      "columns": 149493,
+      "meanAbsError": 1.23,
+      "meanSignedError": -0.61,
+      "medianAbsError": 1,
+      "p90AbsError": 2,
+      "p99AbsError": 6,
+      "maxAbsError": 148,
+      "pctWithin1": 72.5,
+      "pctWithin2": 93.3,
+      "pctWithin4": 98.3,
+      "pctWithin8": 99.4
+    }
+  },
+  "stride8_ring(1024..2048)": {
+    "all": {
+      "columns": 333840,
+      "meanAbsError": 1.26,
+      "meanSignedError": -0.69,
+      "medianAbsError": 1,
+      "p90AbsError": 3,
+      "p99AbsError": 9,
+      "maxAbsError": 83,
+      "pctWithin1": 70.9,
+      "pctWithin2": 89.6,
+      "pctWithin4": 97.1,
+      "pctWithin8": 99.0
+    },
+    "landOnly": {
+      "columns": 168285,
+      "meanAbsError": 1.35,
+      "meanSignedError": -0.85,
+      "medianAbsError": 1,
+      "p90AbsError": 3,
+      "p99AbsError": 9,
+      "maxAbsError": 83,
+      "pctWithin1": 69.5,
+      "pctWithin2": 89.3,
+      "pctWithin4": 96.9,
+      "pctWithin8": 98.9
+    }
+  },
+  "TOTAL": {
+    "all": {
+      "columns": 593680,
+      "meanAbsError": 1.2,
+      "meanSignedError": -0.66,
+      "medianAbsError": 1,
+      "p90AbsError": 2,
+      "p99AbsError": 8,
+      "maxAbsError": 148,
+      "pctWithin1": 72.0,
+      "pctWithin2": 91.1,
+      "pctWithin4": 97.7,
+      "pctWithin8": 99.2
+    },
+    "landOnly": {
+      "columns": 317778,
+      "meanAbsError": 1.29,
+      "meanSignedError": -0.74,
+      "medianAbsError": 1,
+      "p90AbsError": 2,
+      "p99AbsError": 8,
+      "maxAbsError": 148,
+      "pctWithin1": 70.9,
+      "pctWithin2": 91.2,
+      "pctWithin4": 97.5,
+      "pctWithin8": 99.1
+    }
+  }
+}

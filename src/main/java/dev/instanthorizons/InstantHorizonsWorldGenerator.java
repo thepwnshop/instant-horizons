@@ -238,20 +238,24 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 				{
 					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, surfaceRel, w.stone, w.biome));
 				}
+				// NOTE: the cap/water/air datapoints carry skyLight 15 — DH shades
+				// LOD surfaces from the datapoint's own stored light, so a dark cap
+				// renders as black terrain (verified in-game; DH's own test
+				// generator lights its solid column the same way).
 				if (surfaceY < this.seaLevel)
 				{
 					// submerged: sand cap + water up to sea level
-					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, surfaceRel, surfaceRel + 1, w.sand, w.biome));
+					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel, surfaceRel + 1, w.sand, w.biome));
 					if (surfaceRel + 1 < seaRel)
 					{
-						dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, surfaceRel + 1, seaRel, w.water, w.biome));
+						dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel + 1, seaRel, w.water, w.biome));
 					}
 					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, seaRel, this.airTopRelativeY, w.air, w.biome));
 				}
 				else
 				{
 					// dry land: grass cap
-					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, surfaceRel, surfaceRel + 1, w.grass, w.biome));
+					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel, surfaceRel + 1, w.grass, w.biome));
 					if (surfaceRel + 1 < this.airTopRelativeY)
 					{
 						dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel + 1, this.airTopRelativeY, w.air, w.biome));

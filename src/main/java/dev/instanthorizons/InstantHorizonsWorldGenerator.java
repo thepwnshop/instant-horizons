@@ -90,9 +90,6 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	 * Phase0 accuracy envelope for reference: stride 8 reproduced terrain with
 	 * land-only median abs error ~1 block (p90 ~3) vs SURFACE ground truth.
 	 */
-	/** task 1.2 generator core v0 samples at a fixed stride; task 1.3 sets this to 0 to enable the distance table */
-	private static final int FIXED_STRIDE_V0 = 8;
-
 	private static final int[][] STRIDE_DISTANCE_TABLE = {
 			{1024, 4},
 			{2048, 8},
@@ -295,7 +292,6 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	 */
 	private int strideForSection(int centerBlockX, int centerBlockZ)
 	{
-		if (FIXED_STRIDE_V0 > 0) { return FIXED_STRIDE_V0; } // task 1.2 core: fixed stride 8; task 1.3 removes this
 		long dist = this.chebyshevDistanceToNearestPlayer(centerBlockX, centerBlockZ);
 		for (int[] entry : STRIDE_DISTANCE_TABLE)
 		{

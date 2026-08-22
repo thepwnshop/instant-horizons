@@ -14,3 +14,4 @@ runClient/
 
 # Large verification intermediates (kept out of git; evidence summaries live in stage1-evidence/)
 tools/work/
+run-*.log

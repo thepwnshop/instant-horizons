@@ -29,8 +29,13 @@ import com.seibel.distanthorizons.api.interfaces.world.IDhApiLevelWrapper;
 import com.seibel.distanthorizons.api.objects.data.DhApiTerrainDataPoint;
 import com.seibel.distanthorizons.api.objects.data.IDhApiFullDataSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import org.apache.logging.log4j.Logger;
 
@@ -47,9 +52,12 @@ import java.util.function.Consumer;
  * Generator core (tasks 1.2 + 1.3): for each requested 64x64-data-column
  * section, samples the vanilla noise router's {@code finalDensity} on a coarse
  * stride grid (top-down vertical scan refined by bisection — the method proven
- * by the phase0 stride experiment), bilinearly interpolates surface heights to
- * every column, and emits [stone body, grass/sand top, water fill to sea
- * level, lit air above] through DH's pooled {@code API_DATA_SOURCES} path.
+ * by the phase0 stride experiment), samples the climate router's biome on a
+ * finer companion grid, bilinearly interpolates surface heights to every
+ * column, and emits [stone body, per-biome band/cap/snow (see
+ * {@link BiomeProfile}), water fill to sea level, lit air above] through DH's
+ * pooled {@code API_DATA_SOURCES} path, tagged with the real per-column biome
+ * so DH's client tinting colors the far field correctly.
  *
  * <p>The stride is chosen per section from the Chebyshev distance to the
  * nearest player (see {@link #STRIDE_DISTANCE_TABLE}); the speed win lives in
@@ -97,13 +105,66 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 			{Integer.MAX_VALUE, 32},
 	};
 
+	/**
+	 * Biome sampling grid spacing in blocks (task 2.2). Sampled independently
+	 * of (and finer than) the height stride because one climate sample costs
+	 * roughly half a density eval while a height column costs ~36 of them
+	 * (phase0 color pass: biome sampling added 1.4% at stride 8) — so an
+	 * 8-block biome grid keeps forest/desert/ocean boundaries reasonably crisp
+	 * even in far stride-32 sections at negligible cost.
+	 */
+	private static final int BIOME_STRIDE_BLOCKS = 8;
+
+	/**
+	 * Constant surface offset added to every interpolated height (task 2.3).
+	 * finalDensity carries no surface rules, which leaves the zero-crossing a
+	 * systematic ~0.66 blocks below the real surface: phase0 measured mean
+	 * signed error -0.62, the Stage 1 in-database check -0.66 over 594k
+	 * columns. Adding it back centers the signed error on ~0.
+	 */
+	private static final double HEIGHT_BIAS = 0.66;
+
+	/**
+	 * Land steeper than this (blocks of rise per block, from the interpolated
+	 * height field's local gradient) reads as exposed rock: the biome cap is
+	 * replaced with stone (grass-family caps). Near-vertical only — LOD cliff
+	 * FACES already render stone from the body datapoints, and iter02 showed
+	 * a lower threshold (1.6) paints ordinary hills with gray terraces that
+	 * the truth side keeps grassy.
+	 */
+	private static final double STEEP_SLOPE = 3.0;
+
+	/** thickness in blocks of the badlands-terracotta / desert-sandstone body band below the cap */
+	private static final int BAND_DEPTH = 14;
+
+	/**
+	 * Statistical vegetation (task 2.4): the world is tiled into
+	 * {@code TREE_CELL}-block cells; a position+seed hash decides per cell
+	 * whether it hosts a tree (P = the biome's canopy density), where in the
+	 * cell the trunk stands, and how tall it grows. Deterministic: the same
+	 * cell always produces the same tree regardless of stride, section
+	 * boundaries or generation order, so neighboring sections agree.
+	 */
+	private static final int TREE_CELL = 4;
+	/** no trees above this block Y (approximate vanilla alpine treeline) */
+	private static final int TREELINE_Y = 150;
+	/** no trees where the terrain is steeper than this (blocks per block) */
+	private static final double TREE_MAX_SLOPE = 1.2;
+
+	/** per-column canopy contribution, resolved from the 3x3 neighboring tree cells */
+	private record Veg(int bottomRel, int topRel, boolean trunk,
+			IDhApiBlockStateWrapper leaves, IDhApiBlockStateWrapper log) { }
+
 	private final IDhApiLevelWrapper levelWrapper;
 	private final ServerLevel serverLevel;
 	private final DensityFunction finalDensity;
+	private final BiomeSource biomeSource;
+	private final Climate.Sampler climateSampler;
 
 	private final int minY;          // inclusive lowest block Y (e.g. -64)
 	private final int maxY;          // inclusive highest block Y (e.g. 319)
 	private final int seaLevel;      // e.g. 63 (water surface occupies [minY..seaLevel-1] where terrain is lower)
+	private final long worldSeed;    // salts the deterministic tree-cell hash (task 2.4)
 	/**
 	 * top of the emitted air column, relative to minY. DH's level wrappers
 	 * report maxHeight=384 for a vanilla overworld and treat it as an absolute
@@ -116,21 +177,27 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	// stats for the close() summary + verification evidence
 	private final AtomicLong generateCallCount = new AtomicLong();
 	private final AtomicLong densityEvalCount = new AtomicLong();
+	private final AtomicLong biomeSampleCount = new AtomicLong();
+	private final AtomicLong treeCount = new AtomicLong();
 	private final AtomicLong sampledColumnCount = new AtomicLong();
 	private final AtomicLong busyNanos = new AtomicLong();
 	private final ConcurrentHashMap<Integer, AtomicLong> callsByStride = new ConcurrentHashMap<>();
 
+	/**
+	 * Holder&lt;Biome&gt; -&gt; DH biome wrapper + LOD appearance profile
+	 * (tasks 2.2/2.3). DH's client-side tinting (grass/foliage/water color)
+	 * keys off the stored biome, so emitting the real biome id per column is
+	 * what makes forests green, deserts tan and badlands orange without any
+	 * color code on our side; the profile drives the emitted block palette.
+	 * The overworld has &lt;100 biomes; identity-keyed cache, hit rate ~100%.
+	 */
+	private final ConcurrentHashMap<Holder<Biome>, BiomeEntry> biomeCache = new ConcurrentHashMap<>();
+
+	private record BiomeEntry(IDhApiBiomeWrapper wrapper, BiomeProfile profile, Biome biome) { }
+
 	// lazily created on the first generateLod call (wrapperFactory is a
 	// DhApi.Delayed member; generation always runs after DH init)
-	private volatile Wrappers wrappers;
-
-	private record Wrappers(
-			IDhApiBiomeWrapper biome,
-			IDhApiBlockStateWrapper stone,
-			IDhApiBlockStateWrapper grass,
-			IDhApiBlockStateWrapper sand,
-			IDhApiBlockStateWrapper water,
-			IDhApiBlockStateWrapper air) { }
+	private volatile BlockPalette palette;
 
 
 
@@ -139,9 +206,12 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		this.levelWrapper = levelWrapper;
 		this.serverLevel = serverLevel;
 		this.finalDensity = serverLevel.getChunkSource().randomState().router().finalDensity();
+		this.biomeSource = serverLevel.getChunkSource().getGenerator().getBiomeSource();
+		this.climateSampler = serverLevel.getChunkSource().randomState().sampler();
 		this.minY = serverLevel.getMinY();
 		this.maxY = serverLevel.getMaxY();
 		this.seaLevel = serverLevel.getSeaLevel();
+		this.worldSeed = serverLevel.getSeed();
 		this.airTopRelativeY = this.levelWrapper.getMaxHeight() - this.levelWrapper.getMinHeight();
 	}
 
@@ -190,7 +260,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 			Consumer<IDhApiFullDataSource> resultConsumer)
 	{
 		long startNanos = System.nanoTime();
-		Wrappers w = this.resolveWrappers();
+		BlockPalette pal = this.resolvePalette();
 
 		int width = dataSource.getWidthInDataColumns();       // observed: always 64
 		int columnBlockWidth = 1 << detailLevel;              // blocks per data column at this detail
@@ -219,49 +289,63 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		}
 		this.sampledColumnCount.addAndGet((long) gridPoints * gridPoints);
 
+		// ---- task 2.2: biome grid (independent, finer stride — see BIOME_STRIDE_BLOCKS) ----
+		int bStrideCols = Math.max(1, Math.min(stride, BIOME_STRIDE_BLOCKS) / columnBlockWidth);
+		int bGridPoints = width / bStrideCols + 1;
+		BiomeEntry[] biomeGrid = new BiomeEntry[bGridPoints * bGridPoints];
+		for (int j = 0; j < bGridPoints; j++)
+		{
+			int z = blockMinZ + (j * bStrideCols * columnBlockWidth);
+			for (int i = 0; i < bGridPoints; i++)
+			{
+				int x = blockMinX + (i * bStrideCols * columnBlockWidth);
+				// biome is sampled AT the estimated surface height so mountain
+				// biomes (grove/peaks) resolve correctly in 3D biome space —
+				// but never below sea level: water tint must come from the
+				// biome at the sea surface (sampling at ocean-floor depth hits
+				// cave/wrong biomes and mis-colors the water, seen in iter01)
+				double h = bilinear(grid, gridPoints,
+						(double) (i * bStrideCols) / strideCols, (double) (j * bStrideCols) / strideCols);
+				int sampleY = (int) Math.max(h, this.seaLevel);
+				Holder<Biome> biomeHolder = this.biomeSource.getNoiseBiome(
+						QuartPos.fromBlock(x), QuartPos.fromBlock(sampleY), QuartPos.fromBlock(z), this.climateSampler);
+				biomeGrid[(j * bGridPoints) + i] = this.resolveBiomeEntry(biomeHolder, pal);
+			}
+		}
+		this.biomeSampleCount.addAndGet((long) bGridPoints * bGridPoints);
+
+		// ---- task 2.4: deterministic tree cells (section + 1-cell ring) ----
+		TreeCells trees = (columnBlockWidth <= TREE_CELL)
+				? this.computeTreeCells(pal, grid, gridPoints, strideCols, columnBlockWidth,
+						blockMinX, blockMinZ, width, biomeGrid, bGridPoints, bStrideCols)
+				: null;
+
 		// ---- fill all width x width columns by bilinear interpolation ----
 		int seaRel = this.seaLevel - this.minY;               // first relative Y ABOVE the topmost water block
-		ArrayList<DhApiTerrainDataPoint> dataPoints = new ArrayList<>(4);
+		ArrayList<DhApiTerrainDataPoint> dataPoints = new ArrayList<>(8);
 		for (int x = 0; x < width; x++)
 		{
 			for (int z = 0; z < width; z++)
 			{
-				double h = bilinear(grid, gridPoints, (double) x / strideCols, (double) z / strideCols);
+				// task 2.3: model the constant surface-rule offset (HEIGHT_BIAS)
+				double h = bilinear(grid, gridPoints, (double) x / strideCols, (double) z / strideCols) + HEIGHT_BIAS;
+				// nearest biome grid point
+				int bi = Math.min((x + (bStrideCols / 2)) / bStrideCols, bGridPoints - 1);
+				int bj = Math.min((z + (bStrideCols / 2)) / bStrideCols, bGridPoints - 1);
+				BiomeEntry biomeEntry = biomeGrid[(bj * bGridPoints) + bi];
 				int surfaceY = (int) Math.round(h);
 				if (surfaceY < this.minY) { surfaceY = this.minY; }
 				if (surfaceY > this.maxY) { surfaceY = this.maxY; }
-				int surfaceRel = surfaceY - this.minY;
+
+				// local slope (blocks per block) from the interpolated height field
+				double slope = this.slopeAt(grid, gridPoints, strideCols, columnBlockWidth, x, z, width);
+
+				int wx = blockMinX + (x * columnBlockWidth);
+				int wz = blockMinZ + (z * columnBlockWidth);
+				Veg veg = (trees == null) ? null : trees.vegAt(wx, wz);
 
 				dataPoints.clear();
-				// stone body below the surface block
-				if (surfaceRel > 0)
-				{
-					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, surfaceRel, w.stone, w.biome));
-				}
-				// NOTE: the cap/water/air datapoints carry skyLight 15 — DH shades
-				// LOD surfaces from the datapoint's own stored light, so a dark cap
-				// renders as black terrain (verified in-game; DH's own test
-				// generator lights its solid column the same way).
-				if (surfaceY < this.seaLevel)
-				{
-					// submerged: sand cap + water up to sea level
-					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel, surfaceRel + 1, w.sand, w.biome));
-					if (surfaceRel + 1 < seaRel)
-					{
-						dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel + 1, seaRel, w.water, w.biome));
-					}
-					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, seaRel, this.airTopRelativeY, w.air, w.biome));
-				}
-				else
-				{
-					// dry land: grass cap
-					dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel, surfaceRel + 1, w.grass, w.biome));
-					if (surfaceRel + 1 < this.airTopRelativeY)
-					{
-						dataPoints.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel + 1, this.airTopRelativeY, w.air, w.biome));
-					}
-				}
-
+				this.emitColumn(dataPoints, pal, biomeEntry, surfaceY, seaRel, slope, veg, wx, wz);
 				dataSource.setApiDataPointColumn(x, z, dataPoints);
 			}
 		}
@@ -399,33 +483,338 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 
 
 
+	//==================//
+	// column emission  //
+	//==================//
+
+	/**
+	 * Emit one column's datapoints, bottom to top (task 2.3): stone body,
+	 * optional badlands/desert body band, per-biome cap (stone on steep
+	 * slopes), optional snow layer, water fill to sea level below the sea
+	 * surface, lit air above.
+	 *
+	 * <p>NOTE: the cap/water/air datapoints carry skyLight 15 — DH shades LOD
+	 * surfaces from the datapoint's own stored light, so a dark cap renders as
+	 * black terrain (verified in-game in Stage 1; DH's own test generator
+	 * lights its solid column the same way).
+	 */
+	private void emitColumn(
+			ArrayList<DhApiTerrainDataPoint> out, BlockPalette pal, BiomeEntry biomeEntry,
+			int surfaceY, int seaRel, double slope, Veg veg, int wx, int wz)
+	{
+		IDhApiBiomeWrapper biome = biomeEntry.wrapper();
+		BiomeProfile profile = biomeEntry.profile();
+		int surfaceRel = surfaceY - this.minY;
+
+		if (surfaceY < this.seaLevel)
+		{
+			// submerged: biome floor material + water up to sea level.
+			// task 2.5: the floor's sky light falls off with depth like
+			// water-attenuated vanilla lighting — a fully-lit floor shines
+			// through DH's transparent water and turned the deep ocean
+			// purple-gray in iter02; dark deep floors read as deep blue.
+			int depth = this.seaLevel - surfaceY;
+			int floorLight = Math.max(0, 15 - depth);
+			if (surfaceRel > 0)
+			{
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, surfaceRel, pal.stone, biome));
+			}
+			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, floorLight, surfaceRel, surfaceRel + 1, pal.floor(profile.floor(), depth), biome));
+			// task 2.5: frozen biomes cap the sea with ice — but only where
+			// vanilla's own per-position freeze test agrees (frozen oceans use
+			// a temperature-modifier noise that leaves large swathes liquid;
+			// iter03's uniform ice painted whole biomes solid pale blue)
+			boolean ice = profile.frozenWater() && pal.ice != null
+					&& biomeEntry.biome().coldEnoughToSnow(new BlockPos(wx, this.seaLevel, wz), this.seaLevel);
+			int waterTop = ice ? seaRel - 1 : seaRel;
+			if (surfaceRel + 1 < waterTop)
+			{
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel + 1, waterTop, pal.water, biome));
+			}
+			if (ice && waterTop >= surfaceRel + 1)
+			{
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, waterTop, seaRel, pal.ice, biome));
+			}
+			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, seaRel, this.airTopRelativeY, pal.air, biome));
+			return;
+		}
+
+		// dry land
+		boolean steep = slope > STEEP_SLOPE;
+		IDhApiBlockStateWrapper cap = (steep && capBecomesStoneWhenSteep(profile.cap()))
+				? pal.stone : pal.cap(profile.cap());
+		IDhApiBlockStateWrapper band = pal.band(profile.band());
+
+		int bandBottom = Math.max(0, surfaceRel - BAND_DEPTH);
+		if (band != null && bandBottom < surfaceRel)
+		{
+			if (bandBottom > 0)
+			{
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, bandBottom, pal.stone, biome));
+			}
+			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, bandBottom, surfaceRel, band, biome));
+		}
+		else if (surfaceRel > 0)
+		{
+			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, surfaceRel, pal.stone, biome));
+		}
+		out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel, surfaceRel + 1, cap, biome));
+
+		int airBottom = surfaceRel + 1;
+		if (profile.snowLayer() && !steep && pal.snowLayer != null)
+		{
+			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, airBottom, airBottom + 1, pal.snowLayer, biome));
+			airBottom++;
+		}
+
+		// task 2.4: canopy (leaf run, with the trunk column's log filling the gap under it)
+		if (veg != null && veg.topRel() > airBottom + 1)
+		{
+			int leafBottom = Math.max(veg.bottomRel(), airBottom);
+			int leafTop = Math.min(veg.topRel(), this.airTopRelativeY);
+			if (leafBottom > airBottom)
+			{
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, veg.trunk() ? 6 : 12,
+						airBottom, leafBottom, veg.trunk() ? veg.log() : pal.air, biome));
+			}
+			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, leafBottom, leafTop, veg.leaves(), biome));
+			airBottom = leafTop;
+		}
+
+		if (airBottom < this.airTopRelativeY)
+		{
+			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, airBottom, this.airTopRelativeY, pal.air, biome));
+		}
+	}
+
+	//====================//
+	// vegetation (2.4)   //
+	//====================//
+
+	/** precomputed tree data for every TREE_CELL-block cell touching a section (+1-cell ring) */
+	private final class TreeCells
+	{
+		final int cellMinX, cellMinZ, cellsX, cellsZ;
+		final int[] trunkX, trunkZ;         // world block coords of the trunk column
+		final int[] leafBottomRel, topRelExcl; // canopy interval, level-relative, top exclusive
+		final int[] radius;
+		final IDhApiBlockStateWrapper[] leaves, logs; // leaves[idx] == null -> no tree in cell
+
+		TreeCells(int cellMinX, int cellMinZ, int cellsX, int cellsZ)
+		{
+			this.cellMinX = cellMinX;
+			this.cellMinZ = cellMinZ;
+			this.cellsX = cellsX;
+			this.cellsZ = cellsZ;
+			int n = cellsX * cellsZ;
+			this.trunkX = new int[n];
+			this.trunkZ = new int[n];
+			this.leafBottomRel = new int[n];
+			this.topRelExcl = new int[n];
+			this.radius = new int[n];
+			this.leaves = new IDhApiBlockStateWrapper[n];
+			this.logs = new IDhApiBlockStateWrapper[n];
+		}
+
+		/** canopy contribution for the column at world (wx, wz), or null */
+		Veg vegAt(int wx, int wz)
+		{
+			int ci = Math.floorDiv(wx, TREE_CELL) - this.cellMinX;
+			int cj = Math.floorDiv(wz, TREE_CELL) - this.cellMinZ;
+			int bottom = Integer.MAX_VALUE, top = Integer.MIN_VALUE;
+			boolean trunk = false;
+			IDhApiBlockStateWrapper leafBlock = null, logBlock = null;
+			for (int j = Math.max(cj - 1, 0); j <= Math.min(cj + 1, this.cellsZ - 1); j++)
+			{
+				for (int i = Math.max(ci - 1, 0); i <= Math.min(ci + 1, this.cellsX - 1); i++)
+				{
+					int idx = (j * this.cellsX) + i;
+					if (this.leaves[idx] == null) { continue; }
+					int d = Math.max(Math.abs(wx - this.trunkX[idx]), Math.abs(wz - this.trunkZ[idx]));
+					if (d > this.radius[idx]) { continue; }
+					// taper: the canopy's outermost ring sits one block lower
+					int t = this.topRelExcl[idx] - ((d == this.radius[idx] && d > 0) ? 1 : 0);
+					if (t > top) { top = t; }
+					if (this.leafBottomRel[idx] < bottom) { bottom = this.leafBottomRel[idx]; }
+					if (d == 0) { trunk = true; }
+					if (leafBlock == null)
+					{
+						leafBlock = this.leaves[idx];
+						logBlock = this.logs[idx];
+					}
+				}
+			}
+			return (leafBlock == null) ? null : new Veg(bottom, top, trunk, leafBlock, logBlock);
+		}
+	}
+
+	/**
+	 * Roll the deterministic tree dice for every cell overlapping this section
+	 * (+1 ring so canopies crossing section borders agree from both sides).
+	 * A cell hosts a tree when hash01 &lt; the cell biome's canopy density and
+	 * the ground there is dry, below the treeline and not too steep.
+	 */
+	private TreeCells computeTreeCells(
+			BlockPalette pal, double[] grid, int gridPoints, int strideCols, int columnBlockWidth,
+			int blockMinX, int blockMinZ, int width,
+			BiomeEntry[] biomeGrid, int bGridPoints, int bStrideCols)
+	{
+		int sectionBlocks = width * columnBlockWidth;      // blockMin is chunk-aligned -> cell-aligned
+		TreeCells cells = new TreeCells(
+				Math.floorDiv(blockMinX, TREE_CELL) - 1, Math.floorDiv(blockMinZ, TREE_CELL) - 1,
+				(sectionBlocks / TREE_CELL) + 2, (sectionBlocks / TREE_CELL) + 2);
+
+		long placed = 0;
+		for (int cj = 0; cj < cells.cellsZ; cj++)
+		{
+			for (int ci = 0; ci < cells.cellsX; ci++)
+			{
+				int cellBlockX = (cells.cellMinX + ci) * TREE_CELL;
+				int cellBlockZ = (cells.cellMinZ + cj) * TREE_CELL;
+
+				// biome at the cell (nearest biome-grid point, clamped into this section)
+				int colX = clamp((cellBlockX + (TREE_CELL / 2) - blockMinX) / columnBlockWidth, 0, width - 1);
+				int colZ = clamp((cellBlockZ + (TREE_CELL / 2) - blockMinZ) / columnBlockWidth, 0, width - 1);
+				int bi = Math.min((colX + (bStrideCols / 2)) / bStrideCols, bGridPoints - 1);
+				int bj = Math.min((colZ + (bStrideCols / 2)) / bStrideCols, bGridPoints - 1);
+				BiomeProfile.Trees t = biomeGrid[(bj * bGridPoints) + bi].profile().trees();
+				if (t == null) { continue; }
+
+				long hash = cellHash(this.worldSeed, cells.cellMinX + ci, cells.cellMinZ + cj);
+				if (((hash >>> 11) & 0xFFFFFF) >= (long) (t.density() * 0x1000000)) { continue; }
+
+				int trunkX = cellBlockX + (int) (hash & 3);
+				int trunkZ = cellBlockZ + (int) ((hash >>> 2) & 3);
+				double u = clampD((trunkX - blockMinX) / (double) columnBlockWidth, 0, width - 1) / strideCols;
+				double v = clampD((trunkZ - blockMinZ) / (double) columnBlockWidth, 0, width - 1) / strideCols;
+				int groundY = (int) Math.round(bilinear(grid, gridPoints, u, v) + HEIGHT_BIAS);
+				if (groundY < this.seaLevel || groundY > TREELINE_Y) { continue; }
+				int tcolX = clamp((trunkX - blockMinX) / columnBlockWidth, 0, width - 1);
+				int tcolZ = clamp((trunkZ - blockMinZ) / columnBlockWidth, 0, width - 1);
+				if (this.slopeAt(grid, gridPoints, strideCols, columnBlockWidth, tcolX, tcolZ, width) > TREE_MAX_SLOPE) { continue; }
+
+				int height = t.minHeight() + (int) ((hash >>> 40) % (t.maxHeight() - t.minHeight() + 1));
+				int topRelExcl = Math.min((groundY + height - this.minY) + 1, this.airTopRelativeY);
+				int canopyDepth = switch (t.type())
+				{
+					case SPRUCE -> Math.max(height - 3, 3);
+					case ACACIA -> 2;
+					case JUNGLE -> 5;
+					default -> 4;
+				};
+
+				int idx = (cj * cells.cellsX) + ci;
+				cells.trunkX[idx] = trunkX;
+				cells.trunkZ[idx] = trunkZ;
+				cells.topRelExcl[idx] = topRelExcl;
+				cells.leafBottomRel[idx] = Math.max(topRelExcl - canopyDepth, (groundY - this.minY) + 2);
+				cells.radius[idx] = t.canopyRadius();
+				cells.leaves[idx] = pal.leaves(t.type());
+				cells.logs[idx] = pal.log(t.type());
+				placed++;
+			}
+		}
+		this.treeCount.addAndGet(placed);
+		return cells;
+	}
+
+	/** splitmix64-style position hash; stable for a given world seed */
+	private static long cellHash(long seed, int cellX, int cellZ)
+	{
+		long h = seed ^ (cellX * 0x9E3779B97F4A7C15L) ^ (cellZ * 0xC2B2AE3D27D4EB4FL);
+		h ^= h >>> 30; h *= 0xBF58476D1CE4E5B9L;
+		h ^= h >>> 27; h *= 0x94D049BB133111EBL;
+		h ^= h >>> 31;
+		return h;
+	}
+
+	private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
+	private static double clampD(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }
+
+	/** grass-family caps read as exposed rock on cliffs; sand/terracotta caps keep their color (dunes, badlands walls) */
+	private static boolean capBecomesStoneWhenSteep(BiomeProfile.Cap cap)
+	{
+		return switch (cap)
+		{
+			case GRASS, MYCELIUM, MUD, SNOW_BLOCK, GRAVEL -> true;
+			case SAND, RED_SAND, TERRACOTTA, STONE -> false;
+		};
+	}
+
+	/**
+	 * Local slope (blocks of rise per horizontal block) at a column, from
+	 * central differences of the bilinearly interpolated height field. Inside
+	 * a stride cell this equals the cell's gradient — coarse but sufficient to
+	 * classify cliff faces at LOD scale.
+	 */
+	private double slopeAt(double[] grid, int gridPoints, int strideCols, int columnBlockWidth, int x, int z, int width)
+	{
+		int x0 = Math.max(x - 1, 0), x1 = Math.min(x + 1, width - 1);
+		int z0 = Math.max(z - 1, 0), z1 = Math.min(z + 1, width - 1);
+		double dx = Math.abs(
+				bilinear(grid, gridPoints, (double) x1 / strideCols, (double) z / strideCols)
+						- bilinear(grid, gridPoints, (double) x0 / strideCols, (double) z / strideCols))
+				/ ((x1 - x0) * columnBlockWidth);
+		double dz = Math.abs(
+				bilinear(grid, gridPoints, (double) x / strideCols, (double) z1 / strideCols)
+						- bilinear(grid, gridPoints, (double) x / strideCols, (double) z0 / strideCols))
+				/ ((z1 - z0) * columnBlockWidth);
+		return Math.max(dx, dz);
+	}
+
+
+
 	//==========//
 	// wrappers //
 	//==========//
 
-	private Wrappers resolveWrappers()
+	/**
+	 * Real biome id -> DH biome wrapper (via the wrapper factory's
+	 * {@code Object[]} overload — takes the {@code Holder<Biome>} directly, no
+	 * string round-trip) + our per-biome appearance profile. Falls back to a
+	 * plains wrapper / default profile on any resolution failure.
+	 */
+	private BiomeEntry resolveBiomeEntry(Holder<Biome> biomeHolder, BlockPalette pal)
 	{
-		Wrappers w = this.wrappers;
-		if (w != null) { return w; }
-		synchronized (this)
-		{
-			if (this.wrappers != null) { return this.wrappers; }
+		BiomeEntry cached = this.biomeCache.get(biomeHolder);
+		if (cached != null) { return cached; }
+		return this.biomeCache.computeIfAbsent(biomeHolder, holder -> {
+			IDhApiBiomeWrapper wrapper;
 			try
 			{
-				this.wrappers = new Wrappers(
-						DhApi.Delayed.wrapperFactory.getBiomeWrapper("minecraft:plains", this.levelWrapper),
-						DhApi.Delayed.wrapperFactory.getDefaultBlockStateWrapper("minecraft:stone", this.levelWrapper),
-						DhApi.Delayed.wrapperFactory.getDefaultBlockStateWrapper("minecraft:grass_block", this.levelWrapper),
-						DhApi.Delayed.wrapperFactory.getDefaultBlockStateWrapper("minecraft:sand", this.levelWrapper),
-						DhApi.Delayed.wrapperFactory.getDefaultBlockStateWrapper("minecraft:water", this.levelWrapper),
-						DhApi.Delayed.wrapperFactory.getAirBlockStateWrapper());
-				LOGGER.info("[IH] resolved block/biome wrappers via DhApi.Delayed.wrapperFactory");
+				wrapper = DhApi.Delayed.wrapperFactory.getBiomeWrapper(new Object[]{holder}, this.levelWrapper);
 			}
-			catch (IOException e)
+			catch (RuntimeException e)
 			{
-				throw new RuntimeException("[IH] failed to resolve block/biome wrappers: " + e.getMessage(), e);
+				LOGGER.warn("[IH] failed to wrap biome [" + holder + "], falling back to plains: " + e.getMessage());
+				wrapper = pal.plainsBiome;
 			}
-			return this.wrappers;
+			String path = holder.unwrapKey().map(key -> key.identifier().getPath()).orElse("plains");
+			BiomeProfile profile = BiomeProfile.forBiomeKey(path);
+			LOGGER.info("[IH] biome [" + path + "] -> " + profile);
+			return new BiomeEntry(wrapper, profile, holder.value());
+		});
+	}
+
+	private BlockPalette resolvePalette()
+	{
+		BlockPalette pal = this.palette;
+		if (pal != null) { return pal; }
+		synchronized (this)
+		{
+			if (this.palette == null)
+			{
+				try
+				{
+					this.palette = new BlockPalette(this.levelWrapper);
+					LOGGER.info("[IH] resolved block palette via DhApi.Delayed.wrapperFactory");
+				}
+				catch (IOException e)
+				{
+					throw new RuntimeException("[IH] failed to resolve block palette: " + e.getMessage(), e);
+				}
+			}
+			return this.palette;
 		}
 	}
 
@@ -444,6 +833,9 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		LOGGER.info("[IH] generator closing. calls [" + this.generateCallCount.get() + "]"
 				+ " sampledGridColumns [" + this.sampledColumnCount.get() + "]"
 				+ " densityEvals [" + this.densityEvalCount.get() + "]"
+				+ " biomeSamples [" + this.biomeSampleCount.get() + "]"
+				+ " distinctBiomes [" + this.biomeCache.size() + "]"
+				+ " treesPlaced [" + this.treeCount.get() + "]"
 				+ " busySeconds(sum over threads) [" + String.format("%.1f", this.busyNanos.get() / 1.0e9) + "]"
 				+ " callsByStride " + this.callsByStride);
 	}

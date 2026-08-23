@@ -604,6 +604,19 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 			}
 			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, leafBottom, leafTop, veg.leaves(), biome));
 			airBottom = leafTop;
+
+			// vanilla settles snow ON TOP of canopies in cold biomes; bare
+			// green treetops made snowy taiga read dark from above where
+			// truth's is white (s555444333 iter01 topdown). Same per-position
+			// freeze test as sea ice, evaluated at the canopy's altitude.
+			if ((profile.snowLayer() || profile.frozenWater()) && pal.snowLayer != null
+					&& airBottom < this.airTopRelativeY
+					&& biomeEntry.biome().coldEnoughToSnow(
+							new BlockPos(wx, airBottom + this.minY, wz), this.seaLevel))
+			{
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, airBottom, airBottom + 1, pal.snowLayer, biome));
+				airBottom++;
+			}
 		}
 
 		if (airBottom < this.airTopRelativeY)

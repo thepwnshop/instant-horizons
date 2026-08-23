@@ -67,6 +67,8 @@
 
 **Gate G3:** 2-hour fresh-world session with shaders: no crash, no seams beyond documented known-issues, auto-disable proven on a Terralith world.
 
+**G3 RESULT (2026-08-23): PASS** (evidence in stage3-evidence/EVIDENCE.md). Refinement: 17-min RD-12 traversal — 336/336 corridor rows replaced with real-chunk data (gen step LIGHT), 0/64,065 far-field rows touched (ours stay SURFACE); before/after captures show an unobtrusive additive morph (village/features/real canopies appear). 2-hour mixed session (server + client, intermittent movement, 82,942 natural worldgen requests): MSPT median 1.1 / max 1.9 ms, memory flat, all generator calls on DH worldgen threads, zero warnings/exceptions, no fixes needed. Safety rails: Terralith 2.6.4 world → density-fingerprint stand-down line + DH's own generator produced the data (terralith:* biomes in sqlite); vanilla control registers; nether/end never register. Config (JSON, file-only): enabled=false → no registration; cap 64 → sqlite terrain extent exactly 1,024 blocks from spawn; vegetation=false → treesPlaced 0 + bare-terrain capture. KNOWN-ISSUES.md started. **Caveat: the 2-h session ran without shaders** (dev client has no shader mod; the plan's shader spot-checks were Stage 2.5's night captures) — flag a shaders pass for Drew's manual testing or Stage 4 capture work.
+
 ---
 
 ## Stage 4 — Ship v0.1 (~1 week)

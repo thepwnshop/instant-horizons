@@ -106,7 +106,19 @@ from one checkout; 26.2 r32 smoke unchanged; 1.21.1 r64 pregen 12 s / 0 errors /
 our palettes; accuracy vs 1.21.1's own vanilla-server truth over 556,855 columns =
 median 1, p90 2, bias +0.04; filled-horizon capture at t+50 s; Terralith 2.6.2
 stand-down fingerprint trips. Evidence: stage5-evidence/multiversion/1.21.1/.
-Next: 1.20.1, then the rest of the 1.21.x line where DH ships builds.
+
+**MULTI-VERSION COMPLETE (2026-08-23, second wave):** all remaining targets DH
+ships 3.2.0-b for in the 1.20.1/1.21.x range are ported and verified - 1.20.1,
+1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.8, 1.21.9, 1.21.10, 1.21.11 (11 targets
+total from one checkout; 1.21.2 and 1.21.7 have no DH build at all). Four
+overlay families cover the whole line (mc121x also serves 1.20.1; mc1212x for
+.3-.5; mc1216x for .6/.8; mc1219x for .9/.10; mc12111x for .11). Every version
+passed the full battery against its OWN vanilla-server truth (556,855 columns
+each, median 1, p90 2, |bias| <= 0.04, r64 pregen 15-20 s, 0 error lines, our
+palettes); family-representative captures on 1.20.1 and 1.21.5; Terralith
+stand-down re-proven on 1.20.1 (Terralith 2.5.4, standalone). Per-version
+evidence: stage5-evidence/multiversion/<mc>/. Remaining coverage question for
+later: 1.20.2/1.20.4/1.20.6 (DH ships them; not yet ported).
 
 Ordered by expected value, revisited against community reaction:
 1. **Server-side mode (v0.2)** — run as the DH server generator: kills pregen ceremony for operators; the ops-cost story from the research docs.

@@ -6,14 +6,14 @@ polish queue before Stage 4 if trivially cheap.*
 
 ## Visual (Stage 2 squint-test tells, visible only when pixel-peeping at ~500 blocks)
 
-1. **Bright sand shoals / riverbanks** — shallow-water sand floors render
+1. **Bright sand shoals / riverbanks** - shallow-water sand floors render
    brighter and more frequent than real terrain (fully-lit sand under DH's
    translucent water vs. vanilla's patchier floors). Seen on seed 8675309
    coastlines.
-2. **Mesa banding slightly saturated** — badlands terracotta stripes are a bit
+2. **Mesa banding slightly saturated** - badlands terracotta stripes are a bit
    more regular and more saturated than vanilla's mottled orange-brown
    (seed 121212121).
-3. **Missing taiga berry/podzol speckle** — vanilla snowy/old-growth taiga
+3. **Missing taiga berry/podzol speckle** - vanilla snowy/old-growth taiga
    carries a faint red/brown ground speckle (berry bushes, exposed podzol)
    that our per-biome caps don't model (seed 555444333).
 
@@ -31,7 +31,7 @@ polish queue before Stage 4 if trivially cheap.*
 6. **Refined (real-chunk) areas sit pixel-exact next to our approximate
    far field.** At the corridor edge there can be a subtle seam (shoal
    brightness, canopy texture) between imported real terrain and seed-derived
-   terrain — unobtrusive in normal play (Stage 3.1 captures), most visible on
+   terrain - unobtrusive in normal play (Stage 3.1 captures), most visible on
    shorelines.
 7. **Spawn-region rows always contain real-chunk data.** The server generates
    the spawn chunks on world creation and DH imports them, so a handful of
@@ -43,11 +43,11 @@ polish queue before Stage 4 if trivially cheap.*
 
 8. **Shaders work; one spot-check, not a full pass.** Our terrain renders
    correctly under Iris 1.11.2 + Sodium 0.9.1 + Complementary Reimagined
-   r5.8.1 on MC 26.2 (`docs/img/shaders-complementary.png` — seed-derived
+   r5.8.1 on MC 26.2 (`docs/img/shaders-complementary.png` - seed-derived
    LODs visible through the pack's atmosphere/fog, no black or glowing
    terrain). Caveats: with Iris active, DH switches itself to its deprecated
    raw-OpenGL rendering engine and warns in chat that visual issues are
    possible (a DH/Iris limitation that applies to all DH terrain, not
    specifically ours); shader fog naturally hides the farthest LOD rings; and
-   this was a single automated screenshot session — the 2-hour stability
+   this was a single automated screenshot session - the 2-hour stability
    profile (Stage 3.2) ran shaderless. Long shader sessions are untested.

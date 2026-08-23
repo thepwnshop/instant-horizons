@@ -28,6 +28,7 @@ import com.seibel.distanthorizons.api.interfaces.override.worldGenerator.IDhApiW
 import com.seibel.distanthorizons.api.interfaces.world.IDhApiLevelWrapper;
 import com.seibel.distanthorizons.api.objects.data.DhApiTerrainDataPoint;
 import com.seibel.distanthorizons.api.objects.data.IDhApiFullDataSource;
+import dev.instanthorizons.compat.McCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
@@ -216,9 +217,9 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		this.finalDensity = serverLevel.getChunkSource().randomState().router().finalDensity();
 		this.biomeSource = serverLevel.getChunkSource().getGenerator().getBiomeSource();
 		this.climateSampler = serverLevel.getChunkSource().randomState().sampler();
-		this.minY = serverLevel.getMinY();
-		this.maxY = serverLevel.getMaxY();
-		this.seaLevel = serverLevel.getSeaLevel();
+		this.minY = McCompat.minY(serverLevel);
+		this.maxY = McCompat.maxYInclusive(serverLevel);
+		this.seaLevel = McCompat.seaLevel(serverLevel);
 		this.worldSeed = serverLevel.getSeed();
 		this.airTopRelativeY = this.levelWrapper.getMaxHeight() - this.levelWrapper.getMinHeight();
 	}
@@ -448,7 +449,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		}
 		if (best == Long.MAX_VALUE)
 		{
-			BlockPos spawn = this.serverLevel.getRespawnData().pos(); // world spawn (MC 26.2 name)
+			BlockPos spawn = McCompat.spawnPos(this.serverLevel); // world spawn
 			best = Math.max(Math.abs(blockX - (long) spawn.getX()), Math.abs(blockZ - (long) spawn.getZ()));
 		}
 		return best;
@@ -564,7 +565,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 			// a temperature-modifier noise that leaves large swathes liquid;
 			// iter03's uniform ice painted whole biomes solid pale blue)
 			boolean ice = profile.frozenWater() && pal.ice != null
-					&& biomeEntry.biome().coldEnoughToSnow(new BlockPos(wx, this.seaLevel, wz), this.seaLevel);
+					&& McCompat.coldEnoughToSnow(biomeEntry.biome(), new BlockPos(wx, this.seaLevel, wz), this.seaLevel);
 			int waterTop = ice ? seaRel - 1 : seaRel;
 			if (surfaceRel + 1 < waterTop)
 			{
@@ -648,7 +649,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 			// freeze test as sea ice, evaluated at the canopy's altitude.
 			if ((profile.snowLayer() || profile.frozenWater()) && pal.snowLayer != null
 					&& airBottom < this.airTopRelativeY
-					&& biomeEntry.biome().coldEnoughToSnow(
+					&& McCompat.coldEnoughToSnow(biomeEntry.biome(),
 							new BlockPos(wx, airBottom + this.minY, wz), this.seaLevel))
 			{
 				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, airBottom, airBottom + 1, pal.snowLayer, biome));
@@ -891,7 +892,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 				LOGGER.warn("[IH] failed to wrap biome [" + holder + "], falling back to plains: " + e.getMessage());
 				wrapper = pal.plainsBiome;
 			}
-			String path = holder.unwrapKey().map(key -> key.identifier().getPath()).orElse("plains");
+			String path = holder.unwrapKey().map(McCompat::keyPath).orElse("plains");
 			BiomeProfile profile = BiomeProfile.forBiomeKey(path);
 			LOGGER.info("[IH] biome [" + path + "] -> " + profile);
 			return new BiomeEntry(wrapper, profile, holder.value());

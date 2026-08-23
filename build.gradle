@@ -1,136 +1,18 @@
-plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
-}
-
-version = project.mod_version
-group = project.maven_group
-
-base {
-    archivesName = project.archives_base_name
-}
-
-repositories {
-    exclusiveContent {
-        forRepository {
-            maven {
-                name = "Modrinth"
-                url = "https://api.modrinth.com/maven"
-            }
-        }
-        filter {
-            includeGroup "maven.modrinth"
-        }
-    }
-}
-
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    // MC 26.2 ships unobfuscated (mojmap names in the jar itself), no mappings line --
-    // same setup as the dh-api-spike / phase0-stride-experiment reference projects.
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-    // Full DH mod jar: compile-time API + runtime mod (discovered on the dev
-    // classpath by fabric-loader). DH JiJ-bundles the entire Fabric API, so no
-    // separate fabric-api dependency is needed.
-    implementation "maven.modrinth:distanthorizons:${project.dh_version}"
-}
-
-def targetJavaVersion = 25
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
-}
-tasks.withType(JavaCompile).configureEach {
-    it.options.encoding = 'UTF-8'
-    it.options.release = targetJavaVersion
-}
-
-// ship the license texts inside the release jar (LGPL-3.0 = LICENSE + the GPL text it supplements)
-tasks.named('jar') {
-    from('LICENSE') { rename { "${it}_${project.archives_base_name}" } }
-    from('COPYING.GPL') { rename { "${it}_${project.archives_base_name}" } }
-}
-
-processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') {
-        expand 'version': project.version
-    }
-}
-
-// Forward every -Dinstanthorizons.* property from the gradlew command line into
-// the game JVM (works because org.gradle.daemon=false). Covers the disable
-// switch, the auto-screenshot family, etc. without per-key plumbing.
-def forwardModProperties = { run ->
-    System.properties.each { k, v ->
-        String key = k.toString()
-        if (key.startsWith('instanthorizons.')) {
-            run.vmArg "-D${key}=${v}"
-        }
-    }
-}
-
-loom {
-    runs {
-        server {
-            runDir 'run'
-            vmArg '-Xmx8G'
-            // control-run switch (DH's own BatchGenerator runs instead of ours):
-            //   gradlew runServer -Dinstanthorizons.disable=true
-            forwardModProperties(delegate)
-        }
-        client {
-            runDir 'runClient'
-            vmArg '-Xmx8G'
-            // dev-only screenshot automation, see AutoScreenshot.java:
-            //   gradlew runClient -Dinstanthorizons.autoScreenshot=30 \
-            //     -Dinstanthorizons.autoScreenshotScript=path/to/vantages.txt \
-            //     -Dinstanthorizons.quickPlayWorld=worldName
-            forwardModProperties(delegate)
-            if (System.getProperty('instanthorizons.quickPlayWorld') != null) {
-                programArgs '--quickPlaySingleplayer', System.getProperty('instanthorizons.quickPlayWorld')
-            }
-            // Stage 3.2 mixed-session profiling: auto-join a (local) dedicated server
-            if (System.getProperty('instanthorizons.quickPlayServer') != null) {
-                programArgs '--quickPlayMultiplayer', System.getProperty('instanthorizons.quickPlayServer')
-            }
-            programArgs '--width', '1920', '--height', '1080'
-        }
-    }
-}
-
-// Prepare the server run dir: accept EULA, write server.properties with RCON
-// enabled so the (headless) verification harness can issue `/dh pregen ...`.
-// Default seed 8675309 matches the phase0 ground-truth dataset; the Stage 2
-// A/B harness overrides it with -Dinstanthorizons.seed=<seed>.
-tasks.register('prepareServerRun') {
-    def runDirFile = new File(projectDir, 'run')
-    def seed = System.getProperty('instanthorizons.seed', '8675309')
-    // Stage 3.3 (Terralith run): -Dinstanthorizons.initialPacks=vanilla,file/pack.zip
-    // enables world/datapacks/pack.zip at world creation.
-    // Stage 3.2 (mixed session): -Dinstanthorizons.viewDistance=12 for real-chunk load around the player.
-    def initialPacks = System.getProperty('instanthorizons.initialPacks', '')
-    def viewDistance = System.getProperty('instanthorizons.viewDistance', '4')
-    doLast {
-        runDirFile.mkdirs()
-        new File(runDirFile, 'eula.txt').text = 'eula=true\n'
-        new File(runDirFile, 'server.properties').text = """\
-level-seed=${seed}
-level-name=world
-online-mode=false
-spawn-protection=0
-max-tick-time=-1
-sync-chunk-writes=false
-view-distance=${viewDistance}
-simulation-distance=4
-server-port=25899
-enable-rcon=true
-rcon.port=25898
-rcon.password=dhspike
-motd=instant horizons stage1
-""" + (initialPacks ? "initial-enabled-packs=${initialPacks}\n" : "")
-    }
-}
-
-tasks.named('runServer') {
-    dependsOn 'prepareServerRun'
-}
+// Root project: aggregator only. All real build logic lives in
+// gradle/version.gradle, applied by each per-MC-version subproject
+// (versions/<mc>/build.gradle), with pins from versionProperties/<mc>.properties.
+//
+// Build everything:            ./gradlew build
+// Build one target:            ./gradlew :1.21.1:build
+// Dev server for one target:   ./gradlew :1.21.1:runServer
+//
+// WHY THIS SHAPE (multi-version decision, 2026-08-23): plain Gradle
+// multi-project with shared sources + tiny per-family compat overlays, instead
+// of Stonecutter or a comment preprocessor. The mod is ~10 small classes and
+// every MC-version difference is a leaf API call (heights, spawn pos, key
+// location, screenshot/HUD helpers), so a static-methods compat class per
+// version family covers it with zero third-party build plugins, no comment
+// dialect in the sources, and no risk of preprocessor/Loom/Gradle version
+// fights. Scaling to ~10 MC versions costs one properties file per version and
+// one overlay folder per API family (26.x / 1.21.x / 1.20.x expected), which
+// is the same marginal cost Stonecutter would have, minus the plugin.

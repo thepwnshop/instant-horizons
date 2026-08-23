@@ -6,11 +6,31 @@ pluginManagement {
         }
         gradlePluginPortal()
     }
+    plugins {
+        // One Loom version for every MC target; per-target differences live in
+        // versionProperties/*.properties. Loom 1.16 splits the plugin id:
+        //   net.fabricmc.fabric-loom       -> no-remap variant (unobfuscated 26.x MC)
+        //   net.fabricmc.fabric-loom-remap -> remap variant (obfuscated MC <= 1.21.x, needs mappings)
+        id 'net.fabricmc.fabric-loom' version '1.16-SNAPSHOT'
+        id 'net.fabricmc.fabric-loom-remap' version '1.16-SNAPSHOT'
+    }
 }
 
 plugins {
-    // Auto-provision the JDK required by the toolchain (MC 26.2 needs Java 25).
+    // Auto-provision per-target JDKs (26.2 -> Java 25, 1.21.1 -> Java 21, ...).
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
 rootProject.name = 'instant-horizons'
+
+// Multi-version scaffold: one subproject per file in versionProperties/
+// (naming mirrors Distant Horizons' own versionProperties/ convention).
+// Each subproject compiles the SHARED sources in /src plus a small per-family
+// compat overlay from /versions/overlays/<family>/src (see gradle/version.gradle).
+// Adding an MC version = add a properties file (+ an overlay family only if no
+// existing family compiles against that MC).
+file('versionProperties').listFiles().findAll { it.name.endsWith('.properties') }.sort().each { propFile ->
+    String mcVer = propFile.name - '.properties'
+    include ":${mcVer}"
+    project(":${mcVer}").projectDir = new File(rootDir, "versions/${mcVer}")
+}

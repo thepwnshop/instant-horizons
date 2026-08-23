@@ -18,6 +18,7 @@
  */
 package dev.instanthorizons;
 
+import dev.instanthorizons.compat.McCompat;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
@@ -101,7 +102,7 @@ public final class VanillaWorldgenCheck
 			}
 			if (!VANILLA_OVERWORLD_KEYS.contains(settingsKey))
 			{
-				return "noise settings [" + settingsKey.identifier() + "] are not a vanilla overworld preset";
+				return "noise settings [" + McCompat.keyId(settingsKey) + "] are not a vanilla overworld preset";
 			}
 
 			// build the datapack-independent vanilla reference router for the
@@ -127,7 +128,7 @@ public final class VanillaWorldgenCheck
 						if (Math.abs(expectedDensity - actualDensity) > TOLERANCE
 								|| Double.isNaN(actualDensity) != Double.isNaN(expectedDensity))
 						{
-							return "the level's density functions differ from vanilla [" + settingsKey.identifier()
+							return "the level's density functions differ from vanilla [" + McCompat.keyId(settingsKey)
 									+ "] (finalDensity at [" + x + "," + y + "," + z + "] is [" + actualDensity
 									+ "], vanilla would be [" + expectedDensity + "]) - a worldgen datapack or mod is active";
 						}

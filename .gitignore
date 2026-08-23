@@ -36,3 +36,6 @@ launch-package/
 
 # Python tool bytecode
 tools/__pycache__/
+
+# Competitive recon (never ships in the public repo)
+recon/

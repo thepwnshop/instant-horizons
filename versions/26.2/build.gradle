@@ -1,0 +1,5 @@
+// MC 26.2 target. All logic lives in gradle/version.gradle + versionProperties/26.2.properties.
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+apply from: rootProject.file('gradle/version.gradle')

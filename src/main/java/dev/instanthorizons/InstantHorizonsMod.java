@@ -22,6 +22,7 @@ import com.seibel.distanthorizons.api.DhApi;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiLevelLoadEvent;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiEventParam;
 import com.seibel.distanthorizons.api.objects.DhApiResult;
+import dev.instanthorizons.compat.McCompat;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -103,9 +104,9 @@ public class InstantHorizonsMod implements ModInitializer
 				if (result.success)
 				{
 					LOGGER.info("[IH] registered world generator override for level [" + levelName + "]"
-							+ " (seed [" + serverLevel.getSeed() + "], seaLevel [" + serverLevel.getSeaLevel() + "],"
-							+ " y [" + serverLevel.getMinY() + ".." + serverLevel.getMaxY() + "],"
-							+ " spawn [" + serverLevel.getRespawnData().pos().getX() + "," + serverLevel.getRespawnData().pos().getZ() + "],"
+							+ " (seed [" + serverLevel.getSeed() + "], seaLevel [" + McCompat.seaLevel(serverLevel) + "],"
+							+ " y [" + McCompat.minY(serverLevel) + ".." + McCompat.maxYInclusive(serverLevel) + "],"
+							+ " spawn [" + McCompat.spawnPos(serverLevel).getX() + "," + McCompat.spawnPos(serverLevel).getZ() + "],"
 							+ " config " + config + ")");
 				}
 				else

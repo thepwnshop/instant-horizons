@@ -1,0 +1,164 @@
+// Shared per-MC-version build logic. Applied by every versions/<mc>/build.gradle
+// AFTER the Loom plugin is on the project. Reads versionProperties/<mc>.properties
+// (project name == MC version) and wires sources, mappings, dependencies,
+// toolchain and the dev-run harness.
+
+def props = new Properties()
+rootProject.file("versionProperties/${project.name}.properties").withInputStream { props.load(it) }
+props.each { k, v -> project.ext.set(k, v.toString().trim()) }
+
+version = "${rootProject.property('mod_version')}+${project.minecraft_version}"
+group = rootProject.property('maven_group')
+
+base {
+    archivesName = rootProject.property('archives_base_name')
+}
+
+// shared sources + the per-family compat overlay
+sourceSets.main.java.srcDirs = [
+        rootProject.file('src/main/java'),
+        rootProject.file("versions/overlays/${project.overlay}/src/main/java"),
+]
+sourceSets.main.resources.srcDirs = [rootProject.file('src/main/resources')]
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+boolean obfuscatedMc = project.mojang_mappings.toBoolean()
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    if (obfuscatedMc) {
+        // pre-26.x Minecraft is obfuscated: remap to official Mojang mappings
+        mappings loom.officialMojangMappings()
+    }
+    // else: 26.x ships unobfuscated (mojmap names in the jar itself), no mappings step
+
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Full DH mod jar: compile-time API + runtime mod. DH JiJ-bundles the Fabric
+    // API pieces it needs, so no separate fabric-api dependency (verified for
+    // both 3.2.0-b-26.2 and 3.2.0-b-1.21.1: Modrinth dependency list is empty).
+    if (obfuscatedMc) {
+        // release jar carries intermediary MC refs -> Loom must remap it into the dev namespace
+        modImplementation "maven.modrinth:distanthorizons:${project.dh_version}"
+    } else {
+        // 26.2 setup unchanged from v0.1: plain classpath entry, discovered by fabric-loader
+        implementation "maven.modrinth:distanthorizons:${project.dh_version}"
+    }
+}
+
+def targetJavaVersion = Integer.parseInt(project.java_version)
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+}
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = targetJavaVersion
+}
+
+// ship the license texts inside the release jar (LGPL-3.0 = LICENSE + the GPL text it supplements)
+tasks.named('jar') {
+    from(rootProject.file('LICENSE')) { rename { "${it}_${base.archivesName.get()}" } }
+    from(rootProject.file('COPYING.GPL')) { rename { "${it}_${base.archivesName.get()}" } }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_depends', project.minecraft_depends
+    inputs.property 'loader_depends', project.loader_depends
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version,
+               'minecraft_depends': project.minecraft_depends,
+               'loader_depends': project.loader_depends
+    }
+}
+
+// Forward every -Dinstanthorizons.* property from the gradlew command line into
+// the game JVM (works because org.gradle.daemon=false). Covers the disable
+// switch, the auto-screenshot family, etc. without per-key plumbing.
+def forwardModProperties = { run ->
+    System.properties.each { k, v ->
+        String key = k.toString()
+        if (key.startsWith('instanthorizons.')) {
+            run.vmArg "-D${key}=${v}"
+        }
+    }
+}
+
+loom {
+    runs {
+        server {
+            runDir 'run'
+            vmArg '-Xmx8G'
+            // control-run switch (DH's own BatchGenerator runs instead of ours):
+            //   gradlew :<mc>:runServer -Dinstanthorizons.disable=true
+            forwardModProperties(delegate)
+        }
+        client {
+            runDir 'runClient'
+            vmArg '-Xmx8G'
+            // dev-only screenshot automation, see AutoScreenshot.java:
+            //   gradlew :<mc>:runClient -Dinstanthorizons.autoScreenshot=30 \
+            //     -Dinstanthorizons.autoScreenshotScript=path/to/vantages.txt \
+            //     -Dinstanthorizons.quickPlayWorld=worldName
+            forwardModProperties(delegate)
+            if (System.getProperty('instanthorizons.quickPlayWorld') != null) {
+                programArgs '--quickPlaySingleplayer', System.getProperty('instanthorizons.quickPlayWorld')
+            }
+            // Stage 3.2 mixed-session profiling: auto-join a (local) dedicated server
+            if (System.getProperty('instanthorizons.quickPlayServer') != null) {
+                programArgs '--quickPlayMultiplayer', System.getProperty('instanthorizons.quickPlayServer')
+            }
+            programArgs '--width', '1920', '--height', '1080'
+        }
+    }
+}
+
+// Prepare the server run dir: accept EULA, write server.properties with RCON
+// enabled so the (headless) verification harness can issue `/dh pregen ...`.
+// Default seed 8675309 matches the phase0 ground-truth dataset; the Stage 2
+// A/B harness overrides it with -Dinstanthorizons.seed=<seed>.
+tasks.register('prepareServerRun') {
+    def runDirFile = new File(projectDir, 'run')
+    def seed = System.getProperty('instanthorizons.seed', '8675309')
+    // Stage 3.3 (Terralith run): -Dinstanthorizons.initialPacks=vanilla,file/pack.zip
+    // enables world/datapacks/pack.zip at world creation.
+    // Stage 3.2 (mixed session): -Dinstanthorizons.viewDistance=12 for real-chunk load around the player.
+    def initialPacks = System.getProperty('instanthorizons.initialPacks', '')
+    def viewDistance = System.getProperty('instanthorizons.viewDistance', '4')
+    doLast {
+        runDirFile.mkdirs()
+        new File(runDirFile, 'eula.txt').text = 'eula=true\n'
+        new File(runDirFile, 'server.properties').text = """\
+level-seed=${seed}
+level-name=world
+online-mode=false
+spawn-protection=0
+max-tick-time=-1
+sync-chunk-writes=false
+view-distance=${viewDistance}
+simulation-distance=4
+server-port=25899
+enable-rcon=true
+rcon.port=25898
+rcon.password=dhspike
+motd=instant horizons dev
+""" + (initialPacks ? "initial-enabled-packs=${initialPacks}\n" : "")
+    }
+}
+
+tasks.named('runServer') {
+    dependsOn 'prepareServerRun'
+}

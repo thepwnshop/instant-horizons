@@ -19,19 +19,17 @@
 package dev.instanthorizons.client;
 
 import dev.instanthorizons.InstantHorizonsMod;
+import dev.instanthorizons.compat.McClientCompat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import org.apache.logging.log4j.Logger;
 
-import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -132,10 +130,10 @@ public final class AutoScreenshot
 				{
 					player.setGameMode(GameType.SPECTATOR);
 				}
-				// MC 26.2 gamerule ids (renamed from sendCommandFeedback/doDaylightCycle/doWeatherCycle)
-				command(server, "gamerule send_command_feedback false");
-				command(server, "gamerule advance_time false");
-				command(server, "gamerule advance_weather false");
+				// gamerule ids differ per MC version (26.x renamed them) -> compat constants
+				command(server, McClientCompat.CMD_NO_FEEDBACK);
+				command(server, McClientCompat.CMD_FREEZE_TIME);
+				command(server, McClientCompat.CMD_FREEZE_WEATHER);
 				command(server, "weather clear");
 				command(server, "time set noon");
 			});
@@ -150,7 +148,7 @@ public final class AutoScreenshot
 					if (timeChanged) { command(server, v.night ? "time set midnight" : "time set noon"); }
 					for (ServerPlayer player : server.getPlayerList().getPlayers())
 					{
-						player.teleportTo(server.overworld(), v.x, v.y, v.z, Set.of(), v.yaw, v.pitch, false);
+						McClientCompat.teleport(server, player, v.x, v.y, v.z, v.yaw, v.pitch);
 					}
 				});
 				LOGGER.info("[IH] auto-screenshot: vantage [" + v.label + "] at ["
@@ -162,11 +160,7 @@ public final class AutoScreenshot
 				final String fileName = v.label + ".png";
 				CountDownLatch latch = new CountDownLatch(1);
 				mc.execute(() ->
-						Screenshot.grab(
-								mc.gameDirectory,
-								fileName,
-								mc.gameRenderer.mainRenderTarget(),
-								1,
+						McClientCompat.grabScreenshot(mc, fileName,
 								component -> {
 									LOGGER.info("[IH] auto-screenshot: " + component.getString());
 									latch.countDown();
@@ -222,7 +216,7 @@ public final class AutoScreenshot
 
 		CountDownLatch latch = new CountDownLatch(1);
 		mc.execute(() -> {
-			long handle = mc.getWindow().handle();
+			long handle = McClientCompat.windowHandle(mc);
 			org.lwjgl.glfw.GLFW.glfwSetWindowAttrib(handle, org.lwjgl.glfw.GLFW.GLFW_DECORATED, org.lwjgl.glfw.GLFW.GLFW_FALSE);
 			org.lwjgl.glfw.GLFW.glfwSetWindowAttrib(handle, org.lwjgl.glfw.GLFW.GLFW_RESIZABLE, org.lwjgl.glfw.GLFW.GLFW_FALSE);
 			org.lwjgl.glfw.GLFW.glfwSetWindowPos(handle, 0, 0);
@@ -237,27 +231,12 @@ public final class AutoScreenshot
 
 	/**
 	 * Hide the whole HUD (chat included) for clean captures, same as pressing F1.
-	 * MC 26.2 keeps the flag in {@code Hud.isHidden} with no public setter, so a
-	 * reflective write is used (dev-run-only tooling, unobfuscated names); if that
-	 * ever breaks, the startup chat (DH's GC and renderer warnings) is cleared
-	 * instead so it cannot sit in the first ~10 s of frames.
+	 * The mechanism is version-specific (26.x needs a reflective write, 1.21.x has
+	 * a public option field) and lives in {@link McClientCompat#hideHud}.
 	 */
 	private static void hideHud(Minecraft mc)
 	{
-		mc.execute(() -> {
-			try
-			{
-				java.lang.reflect.Field field = net.minecraft.client.gui.Hud.class.getDeclaredField("isHidden");
-				field.setAccessible(true);
-				field.setBoolean(mc.gui.hud, true);
-				LOGGER.info("[IH] auto-screenshot: HUD hidden for capture");
-			}
-			catch (Throwable t)
-			{
-				LOGGER.warn("[IH] auto-screenshot: could not hide HUD (" + t + "), clearing chat instead");
-				mc.gui.hud.getChat().clearMessages(true);
-			}
-		});
+		mc.execute(() -> McClientCompat.hideHud(mc));
 	}
 
 	private static List<Vantage> parseScript(Path path) throws Exception
@@ -342,7 +321,7 @@ public final class AutoScreenshot
 						for (ServerPlayer player : server.getPlayerList().getPlayers())
 						{
 							player.setGameMode(GameType.SPECTATOR);
-							player.teleportTo(server.overworld(), x, y, z, Set.of(), yaw, pitch, false);
+							McClientCompat.teleport(server, player, x, y, z, yaw, pitch);
 						}
 						LOGGER.info("[IH] auto-screenshot: vantage set to [" + vantage + "] (spectator)");
 					});
@@ -355,9 +334,7 @@ public final class AutoScreenshot
 				final int shotNumber = shot;
 				final Minecraft mcFinal = mc;
 				mcFinal.execute(() ->
-						Screenshot.grab(
-								mcFinal.gameDirectory,
-								mcFinal.gameRenderer.mainRenderTarget(),
+						McClientCompat.grabScreenshot(mcFinal,
 								component -> LOGGER.info("[IH] auto-screenshot #" + shotNumber + ": " + component.getString())));
 				if (shot < LEGACY_EXTRA_SHOTS) { Thread.sleep(LEGACY_EXTRA_SHOT_INTERVAL_MS); }
 			}

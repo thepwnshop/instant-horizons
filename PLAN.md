@@ -83,6 +83,18 @@
 
 **Gate G4 = shipped.** Definition per VISION.md.
 
+**STAGE 4 PACKAGING RESULT (2026-08-23): complete — awaiting Drew's personal publish (G4 stays
+open until posted).** Everything prepared locally, NOTHING published (no git remotes, no uploads,
+no posts). Deliverables: public-facing README + CI workflow + curated `docs/img/` (3 final A/B
+sheets, Stage-1 vantage, launch GIF, shaders screenshot); side-by-side launch GIF captured on
+AI-MOTHERSHIP (fresh seed-8675309 worlds, DH-only vs DH+IH, identical vantage/timing, 26 frames
+t=3–82 s, 1244×522, 7.9 MB + 15-frame cut + full-res hero still); shader spot-check PASSED
+(Iris 1.11.2 + Sodium 0.9.1 + Complementary Reimagined r5.8.1 → KNOWN-ISSUES #8); Modrinth
+listing draft, DH-Discord + r/feedthebeast drafts, and Drew's install/test/publish runbook in
+`launch-package/` (gitignored, local-only); release jar `instant-horizons-0.1.0.jar` from the
+final mothership build; `v0.1.0` tagged locally on a clean tree. Evidence folders ship in-repo
+(decision + rationale in FINAL-TESTING.md appendix).
+
 ---
 
 ## Stage 5 — Post-release backlog (unscheduled, strictly after v0.1)

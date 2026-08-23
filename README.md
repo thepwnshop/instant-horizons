@@ -193,3 +193,6 @@ python tools/rcon.py "dh pregen start minecraft:overworld 0 0 512"
   possible at all, and DH does all the heavy lifting of storing, rendering and refining the data
   we hand it. [Voxy](https://github.com/MCRcortex/voxy)'s approach to distant terrain was studied
   as *ideas only* (it is All-Rights-Reserved; no code was used).
+- **Not affiliated:** Instant Horizons is an independent, unofficial companion mod. It is not made,
+  endorsed, or supported by the Distant Horizons team. Please report Instant Horizons issues on
+  *this* project's issue tracker, never to the DH team; misdirected bug reports waste their time.

@@ -1,0 +1,36 @@
+=== terralith-rerun ===
+FullData rows: 393
+  DetailLevel 0: 257 rows, PosX [-7..8], PosZ [-8..8]
+  DetailLevel 1: 81 rows, PosX [-4..4], PosZ [-4..4]
+  DetailLevel 2: 25 rows, PosX [-2..2], PosZ [-2..2]
+  DetailLevel 3: 9 rows, PosX [-1..1], PosZ [-1..1]
+  DetailLevel 4: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 5: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 6: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 7: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 8: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 9: 1 rows, PosX [0..0], PosZ [0..0]
+Distinct (CompressionMode, DataFormatVersion): [(4, 2)]
+Mapping blobs decoded: 393
+Rows whose mapping contains diamond_block or gold_block: 6
+Marker hit counts (rows containing marker):
+  diamond_block: 0
+  gold_block: 6
+  minecraft:stone: 392
+  grass_block: 308
+  dirt: 386
+  water: 393
+  plains: 21
+Top 12 blockstate mapping entries across all rows:
+    4726  minecraft:leaf_litter_STATE_
+    4596  minecraft:glow_lichen_STATE_
+    2747  minecraft:oak_leaves_STATE_
+    2454  minecraft:pointed_dripstone_STATE_
+    1697  AIR
+    1566  minecraft:gravel_STATE_
+    1538  minecraft:water_STATE_
+    1525  minecraft:stone_STATE_
+    1398  minecraft:deepslate_STATE_
+    1300  minecraft:dirt_STATE_
+    1119  minecraft:birch_leaves_STATE_
+    1051  minecraft:tuff_STATE_

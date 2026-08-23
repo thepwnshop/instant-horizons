@@ -119,9 +119,14 @@ parameter or noise setting changes `finalDensity` somewhere and fails the
 fingerprint. Fail-closed: if the check itself errors, we stand down.
 
 **(c) Real Terralith world** (`logs/stage3-terralith.log`): Terralith
-**v2.6.4 for MC 26.2** (datapack zip from Modrinth, 3,001,471 bytes, license
-**LicenseRef-Stardust-Labs-License** as stated on Modrinth), installed via
-`world/datapacks` + `initial-enabled-packs`. On boot:
+**v2.6.4 for MC 26.2** (`Terralith_26.2_v2.6.4.zip`, datapack zip from
+Modrinth, 3,001,471 bytes, sha512 `f5283548...c63c2ea3`, license
+**LicenseRef-Stardust-Labs-License** as stated on Modrinth), installed by
+placing the zip in `world/datapacks` before first boot and listing
+`file/Terralith_26.2_v2.6.4.zip` in `initial-enabled-packs`. The log proves
+the pack took effect: `Found new data pack file/Terralith_26.2_v2.6.4.zip,
+loading it automatically` and **161 biomes** registered at boot (vanilla
+control: 66). On boot, seed 8675309:
 
 ```
 [IH] standing down on level [minecraft:overworld]: the level's density functions differ
@@ -130,18 +135,47 @@ from vanilla [minecraft:overworld] (finalDensity at [-7907,-60,-7907] is
 mod is active. Distant Horizons' own generator will handle this world; ...
 ```
 
-DH's own generator then ran a clean r32 pregen (20.0 s, ~216 cps — BatchGen
-FEATURES speed, vs our ~1,000+ cps): the resulting sqlite has 257 detail-0
-rows, **247 of them carrying `terralith:*` biomes** (brushland, highlands,
-gravel_beach...), 386/393 rows with dirt, plus leaf_litter/glow_lichen/
-pointed_dripstone — unambiguously DH-generated real-chunk data, zero rows
+and the log contains **zero** `[IH] registered world generator override`
+lines. DH's own generator then ran a clean r32 pregen (20.0 s, ~230 cps -
+BatchGen FEATURES speed, vs our ~1,000+ cps; the vanilla control below
+finishes the same r32 in under 5 s): the resulting sqlite
+(`terralith-biomes.txt`, `terralith-sqlite.txt`, via `tools/verify_biomes.py`
+/ `verify_sqlite.py`) has 257 detail-0 rows, **247/257 (96.1%) carrying
+`terralith:*` biomes** (cave/deep_caves, brushland, highlands,
+forested_highlands...), 386/393 rows with dirt, plus leaf_litter/glow_lichen/
+pointed_dripstone - unambiguously DH-generated real-chunk data, zero rows
 from us.
 
-**Vanilla control** (same build, `logs/stage3-smoke-vanilla.log`): the
-fingerprint passes and we DO register:
+**Vanilla control** (same build, same seed,
+`logs/stage3-vanilla-control-rerun.log`): the fingerprint passes and we DO
+register:
 `[IH] registered world generator override for level [minecraft:overworld]
-(seed [8675309], ..., config enabled [true] maxGenerationDistanceChunks [512]
-vegetation [true])`.
+(seed [8675309], seaLevel [63], y [-64..319], spawn [0,0], config enabled
+[true] maxGenerationDistanceChunks [512] vegetation [true])`, and our
+generator produces the data - r32 pregen completes in <5 s, close summary
+`calls [257] ... treesPlaced [12249] ... callsByStride {4=257}`, and all
+257/257 detail-0 rows carry only `minecraft:*` biomes
+(`vanilla-control-biomes.txt`). (The original control,
+`logs/stage3-smoke-vanilla.log`, shows the same registration line.)
+
+**Evidence correction (2026-08-23):** the file originally checked in as
+`logs/stage3-terralith.log` was the raw `gradlew runServer` console capture -
+it opens with Gradle build output, which made a later audit read it as a
+misfiled build log - and none of the run's primary artifacts (world, datapack
+zip, sqlite) had been kept, so the claim was unverifiable from the filed
+evidence alone. The full E2E test was therefore rerun from scratch on
+AI-MOTHERSHIP on 2026-08-23 (fresh Terralith download from Modrinth, fresh
+world, same build/seed): every original claim reproduced exactly — same
+stand-down line with bit-identical finalDensity values, same 247/257
+terralith-biome row count, r32 in 20.0 s. The original log is preserved as
+`logs/stage3-terralith.log.MISFILED-gradle-build`; the current
+`logs/stage3-terralith.log` is the rerun's server log, and this time the
+sqlite analyses are filed alongside (`terralith-biomes.txt`,
+`terralith-sqlite.txt`, `vanilla-control-biomes.txt`) and the rerun worlds are
+kept on AI-MOTHERSHIP under
+`C:/Users/andre/instant-horizons/tools/work/world-terralith-rerun` and
+`world-vanilla-control-rerun` (datapack zip:
+`tools/work/Terralith_26.2_v2.6.4.zip`).
 
 **(d) Kill-switch:** see 3.4 `enabled`.
 

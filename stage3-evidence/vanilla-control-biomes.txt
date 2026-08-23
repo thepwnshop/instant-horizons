@@ -1,0 +1,20 @@
+=== vanilla-control ===
+FullData rows: 393 total, 257 detail-0
+decoded 257 detail-0 Mapping blobs
+  rows with minecraft:* biomes: 257/257 (100.0%)
+top biomes (rows containing each):
+     92  minecraft:ocean
+     89  minecraft:forest
+     75  minecraft:river
+     62  minecraft:plains
+     54  minecraft:deep_ocean
+     37  minecraft:birch_forest
+     30  minecraft:old_growth_birch_forest
+     26  minecraft:savanna
+     23  minecraft:beach
+     16  minecraft:meadow
+     16  minecraft:stony_shore
+     13  minecraft:lukewarm_ocean
+      8  minecraft:savanna_plateau
+      8  minecraft:dark_forest
+      6  minecraft:cherry_grove

@@ -1,0 +1,21 @@
+=== terralith-rerun ===
+FullData rows: 393 total, 257 detail-0
+decoded 257 detail-0 Mapping blobs
+  rows with minecraft:* biomes: 251/257 (97.7%)
+  rows with terralith:* biomes: 247/257 (96.1%)
+top biomes (rows containing each):
+    247  terralith:cave/deep_caves
+    123  minecraft:forest
+     94  minecraft:dripstone_caves
+     90  minecraft:ocean
+     69  minecraft:river
+     65  minecraft:sulfur_caves
+     53  minecraft:deep_ocean
+     52  terralith:brushland
+     33  terralith:highlands
+     32  minecraft:beach
+     29  terralith:cave/thermal_caves
+     13  minecraft:old_growth_spruce_taiga
+     13  minecraft:lukewarm_ocean
+      9  minecraft:plains
+      7  terralith:forested_highlands

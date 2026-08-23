@@ -30,7 +30,7 @@ Phase 0 benchmark (2026-08-05, `K:\!APPS\Brainstorm\phase0-stride-experiment`, f
 
 ## What "shipped" means (v0.1)
 
-Installable from Modrinth; works on MC 26.2 + current DH 3.x beta; singleplayer; vanilla overworld only (auto-disables on modded/datapack worldgen and other dimensions); fills a 512-chunk DH radius in under a minute on mid hardware; passes the squint test on 3 seeds; public LGPL-3.0 GitHub repo; announced with a before/after GIF (DH alone vs DH + Instant Horizons) in the DH Discord and r/feedthebeast.
+Installable from Modrinth; works on MC 26.2 **plus the popular modded versions: 1.21.1, 1.20.1, and the 1.21.x line where DH ships builds** (Drew's requirement, 2026-08-23: launch coverage beats launch date; every supported version verified against its own generated truth, not just compiled); singleplayer; vanilla overworld only (auto-disables on modded/datapack worldgen and other dimensions); fills a 512-chunk DH radius in under a minute on mid hardware; passes the squint test on 3 seeds; public LGPL-3.0 GitHub repo; announced with the side-by-side video (DH alone vs DH + Instant Horizons) in the DH Discord and r/feedthebeast.
 
 Explicitly **not** in v0.1: servers, Nether/End, Terralith/datapack support, structures, GPU acceleration, config UI beyond a toggle + distance cap.
 

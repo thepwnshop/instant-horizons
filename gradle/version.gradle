@@ -65,6 +65,14 @@ dependencies {
         if (project.hasProperty('fabric_api_version') && project.fabric_api_version) {
             modRuntimeOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
         }
+        // Terralith stand-down test rig (dev only):
+        //   gradlew :<mc>:runServer -Pih_terralith=true
+        // modRuntimeOnly (not run/mods) so Loom remaps Lithostitched's mixins
+        // into the mojmap dev namespace; a release jar in run/mods cannot load.
+        if (project.hasProperty('ih_terralith') && project.hasProperty('terralith_version_id')) {
+            modRuntimeOnly "maven.modrinth:terralith:${project.terralith_version_id}"
+            modRuntimeOnly "maven.modrinth:lithostitched:${project.lithostitched_version_id}"
+        }
     } else {
         // 26.2 setup unchanged from v0.1: plain classpath entry, discovered by fabric-loader
         implementation "maven.modrinth:distanthorizons:${project.dh_version}"

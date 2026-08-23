@@ -97,7 +97,16 @@ final mothership build; `v0.1.0` tagged locally on a clean tree. Evidence folder
 
 ---
 
-## Stage 5 — Post-release backlog (unscheduled, strictly after v0.1)
+## Stage 5 — Multi-version + post-release backlog
+
+**MULTI-VERSION PROGRESS (2026-08-23, per Drew's launch-coverage requirement in VISION):**
+scaffold shipped (per-version Gradle subprojects + compat overlays, rationale in
+build.gradle) and the **first port, MC 1.21.1, is fully verified**: both targets build
+from one checkout; 26.2 r32 smoke unchanged; 1.21.1 r64 pregen 12 s / 0 errors /
+our palettes; accuracy vs 1.21.1's own vanilla-server truth over 556,855 columns =
+median 1, p90 2, bias +0.04; filled-horizon capture at t+50 s; Terralith 2.6.2
+stand-down fingerprint trips. Evidence: stage5-evidence/multiversion/1.21.1/.
+Next: 1.20.1, then the rest of the 1.21.x line where DH ships builds.
 
 Ordered by expected value, revisited against community reaction:
 1. **Server-side mode (v0.2)** — run as the DH server generator: kills pregen ceremony for operators; the ops-cost story from the research docs.

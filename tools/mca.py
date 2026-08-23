@@ -17,8 +17,8 @@ import zlib
 # ---- tiny NBT parser (returns plain dicts/lists) ----
 
 def _read_nbt(buf, off, tag_type):
-    if tag_type == 1:
-        return buf[off], off + 1
+    if tag_type == 1:  # signed byte (section Y can be negative!)
+        return struct.unpack_from(">b", buf, off)[0], off + 1
     if tag_type == 2:
         return struct.unpack_from(">h", buf, off)[0], off + 2
     if tag_type == 3:

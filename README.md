@@ -22,10 +22,11 @@ launcher of choice (Modrinth App, Prism, etc.).
 
 **Manual:**
 
-1. Install the [Fabric loader](https://fabricmc.net/use/) (0.19.x or newer) for Minecraft 26.2.
-2. Drop these two jars into your `mods/` folder:
-   - `distanthorizons-3.2.0-b-26.2.jar` ([Modrinth](https://modrinth.com/mod/distanthorizons))
-   - `instant-horizons-0.1.0.jar`
+1. Install the [Fabric loader](https://fabricmc.net/use/) for your Minecraft version (see the
+   compatibility table below).
+2. Drop these two jars into your `mods/` folder - both matching your MC version:
+   - `DistantHorizons-3.2.0-b-<mc>.jar` ([Modrinth](https://modrinth.com/mod/distanthorizons))
+   - `instant-horizons-0.1.0+<mc>.jar`
 3. Start the game, create or open a (vanilla-worldgen) singleplayer world, and give it a minute.
 
 Instant Horizons itself has no other dependencies (the DH jar bundles the pieces of Fabric API it
@@ -133,8 +134,18 @@ there is intentionally no config screen.**
 
 ## Compatibility
 
-- **Minecraft 26.2** · **Fabric loader ≥ 0.19.0** · **Distant Horizons 3.2.0-b-26.2** (DH API 7.x).
-  Versions are pinned for v0.1; other MC/DH versions are untested.
+- **Supported Minecraft versions** (one Instant Horizons jar per MC version, always paired with
+  the matching Distant Horizons build - DH API 7.x on both):
+
+  | Minecraft | Instant Horizons file | Distant Horizons | Fabric loader |
+  |---|---|---|---|
+  | 26.2 | `instant-horizons-0.1.0+26.2.jar` | 3.2.0-b-26.2 | ≥ 0.19.0 |
+  | 1.21.1 | `instant-horizons-0.1.0+1.21.1.jar` | 3.2.0-b-1.21.1 | ≥ 0.16.0 |
+
+  More versions are coming (1.20.1 and the rest of the 1.21.x line where DH ships builds). A
+  version is only listed here after passing the full per-version battery: build, headless pregen,
+  accuracy against that version's own generated terrain, Terralith stand-down, and an in-game
+  capture (evidence in `stage5-evidence/multiversion/`).
 - **Singleplayer** (v0.1 target). The generator is server-side code, but dedicated-server use is
   unsupported until v0.2.
 - **Vanilla overworld worldgen only - by design.** On worlds with non-vanilla worldgen (Terralith
@@ -164,23 +175,28 @@ This repo carries its receipts in-tree; every public number above is reproducibl
 - `stage2-evidence/` - the visual A/B harness: three-seed comparison sheets, accuracy regression.
 - `stage3-evidence/` - coexistence: refinement proof, 2-h performance profile, Terralith
   stand-down, config verification.
+- `stage5-evidence/multiversion/` - per-MC-version verification: each supported version's
+  build, pregen, own-truth accuracy numbers, Terralith stand-down and capture.
 - Method + baseline definition (why SURFACE mode is the fair comparison): `stage2-evidence/EVIDENCE.md`
   and the quotable numbers in the benchmark section above.
 
 ## Building
 
 ```
-./gradlew build
+./gradlew build                # every supported MC version
+./gradlew :1.21.1:build        # one version
 ```
 
-Java 25 (fetched automatically via the Gradle toolchain), Fabric Loom. The jar lands in
-`build/libs/`.
+One subproject per MC version (`versionProperties/*.properties`, mirroring Distant Horizons'
+own convention); shared sources plus a tiny per-family compat overlay under `versions/overlays/`.
+The per-version JDKs (Java 25 for 26.x, Java 21 for 1.21.x) are fetched automatically via the
+Gradle toolchain. Jars land in `versions/<mc>/build/libs/`.
 
 Dev runs:
 
 ```
-./gradlew runServer                                   # dedicated dev server, RCON on 25898 (password dhspike)
-./gradlew runServer -Dinstanthorizons.disable=true    # control: DH's own generator
+./gradlew :26.2:runServer                                   # dedicated dev server, RCON on 25890 (password dhspike)
+./gradlew :26.2:runServer -Dinstanthorizons.disable=true    # control: DH's own generator
 python tools/rcon.py "dh pregen start minecraft:overworld 0 0 512"
 ```
 

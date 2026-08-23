@@ -1,0 +1,6 @@
+# vantages for seed 121212121 (label x y z yaw pitch [night])
+topdown   8 1600 1544   0 90
+ob500     8  340 1544 180 20
+ob1000    8  430 1544 180 16
+ob2000    8  570 1544 180 13
+night1000 8  430 1544 180 16 night

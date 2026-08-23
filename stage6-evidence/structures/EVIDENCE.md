@@ -65,7 +65,53 @@ the owning chunks' NBT (`structures.starts`, INVALID entries dropped) with
 `-Dinstanthorizons.structureCsv`, scored with `tools/verify_structures.py`
 at exact-chunk granularity over |chunk| <= 96.
 
-RESULTS_PLACEHOLDER
+Two independent measurements per version:
+
+- **Decision level** (`verify_structures.py`): the generator's placement CSV
+  (`-Dinstanthorizons.structureCsv`) against truth starts at exact-chunk
+  granularity, |chunk| <= 86 (both sides fully covered).
+- **Rendered level** (`struct_compare.py`, the Stage 6 tooling battery):
+  palette clusters actually present in the produced sqlite vs truth bboxes,
+  with `compare-config.json` (adds the pyramid top-of-column-sandstone rule
+  so the mod's own desert sandstone body band cannot cluster as a phantom
+  pyramid; otherwise the validated defaults).
+
+### MC 1.21.1 (r88 pregen vs r96 truth)
+
+| type | truth | decision P / R | rendered P / R | notes |
+|---|---:|---|---|---|
+| village (all styles) | 10 | **0.91 / 1.00** (styles 10/10) | **0.93 / 1.00** | 1 biome-gate FP: savanna village at chunk[0,68] where vanilla's start check declined |
+| monument | 5 | 1.00 / 1.00 | 1.00 / 1.00 | |
+| pillager_outpost | 2 | 1.00 / 1.00 | 1.00 / 1.00 | frequency reduction + village exclusion zone both exercised |
+| desert_pyramid | 0 in radius | no FPs | no FPs | 1 truth pyramid sits at r89, outside the scored area |
+| jungle_temple | 0 in radius | no FPs | no FPs | seed has no jungle temples within r96 |
+| mansion | 0 in radius | no FPs | no FPs | seed has no mansions within r96 |
+
+The verification run itself caught and fixed two real defects on the way to
+these numbers: (1) `getPotentialStructureChunk` takes chunk coords, not
+region indices (first pass: recall 0.4 with only the four origin regions
+correct); (2) a river-floodplain savanna village rendered zero houses
+because every sampled house spot was 1-2 blocks under sea level (now stilt
+houses, like vanilla river villages).
+
+### MC 26.2 (r88 pregen vs r96 truth)
+
+Identical to 1.21.1 in every cell:
+
+| type | truth | decision P / R | rendered P / R |
+|---|---:|---|---|
+| village (all styles) | 10 | **0.91 / 1.00** (styles 10/10) | **0.93 / 1.00** |
+| monument | 5 | 1.00 / 1.00 | 1.00 / 1.00 |
+| pillager_outpost | 2 | 1.00 / 1.00 | 1.00 / 1.00 |
+| desert_pyramid / jungle_temple / mansion | 0 in radius | no FPs | no FPs |
+
+Same single divergence (the chunk[0,68] biome-gate savanna village),
+confirming the Stage 6 tooling finding that these placements are seed-stable
+across the whole supported version range: the structure-set salts, spacings
+and placement math did not change between 1.21.1 and 26.2, so the two
+versions' scores agreeing cell-for-cell is the expected (and now measured)
+outcome. Bar check: villages >= 90% precision AND recall on both versions -
+**met** (0.91-0.93 / 1.00).
 
 ## 2. Visual A/B (ab_eval, 26.2, seed 8675309)
 
@@ -74,7 +120,25 @@ blocks) and `monument700` (monument chunk 34,11 at block 552,184, ~700
 blocks), truth side = DH's own FEATURES-mode generator (real structures).
 Sheets in `sheets/`.
 
-VISUAL_PLACEHOLDER
+Iteration trail (sheets in `sheets/`, close-ups in `closeups-iter06/`):
+
+- **iter06** (`s8675309-iter06.png`): first structures build, 68-block house
+  scatter. The village at 900 blocks reads unmistakably as "there's a village
+  there" but sprawls wider than truth's compact village; house-cluster
+  analysis vs truth bboxes confirmed fringe houses landing outside the real
+  piece footprint.
+- **iter07** (`s8675309-iter07.png`): 52-block scatter. The village is a
+  tight cluster of biome-wood boxes matching truth's footprint scale; the
+  squint verdict at 900 blocks is "village", exactly like the truth column.
+- **Monument at 700 blocks**: parity with truth in the honest sense - BOTH
+  sides show open water (a real monument 23 blocks under the surface is
+  invisible at oblique LOD distances too). Straight overhead
+  (`closeups-iter06/monabove.png`) ours shows a faint position-exact teal
+  prismarine mass under the surface where truth shows nothing at all. The
+  marketing line stays honest: the position is real; approach and DH swaps
+  in the real monument.
+- Close-up `vilclose.png` (260 blocks): individual houses read as plank
+  boxes on a path-speckled green; template, not layout - as documented.
 
 ## 3. Throughput (r512 pregen, 26.2, idle mothership)
 
@@ -92,7 +156,12 @@ SMOKE_PLACEHOLDER
 
 ## Files
 
-- `truth-structures-262-r96.csv` / `truth-structures-1211-r96.csv` - truth starts
-- `ours-structures-262.csv` / `ours-structures-1211.csv` - our placement decisions
-- `precision-recall-262.txt` / `precision-recall-1211.txt` - verifier output
-- `sheets/` - A/B iteration sheets
+- `truth-structs-<mc>-s8675309.json` - r48 truth starts (Stage 6 tooling battery)
+- `truth-structs-<mc>-s8675309-r96.json` - r96 truth starts (this verification)
+- `ours-structures-<mc>-r88.csv` - our placement decisions (bit-identical
+  across 1.21.1 and 26.2, `diff`-verified: same placements, same biome-gate
+  outcomes, same styles)
+- `precision-recall-<mc>.json` - struct_compare reports (config:
+  `compare-config.json`)
+- `sheets/` - A/B iteration sheets; `closeups-iter06/` - close-range captures
+- `TOOLING.md` - the ground-truth/comparer tooling reference

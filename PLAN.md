@@ -120,12 +120,31 @@ stand-down re-proven on 1.20.1 (Terralith 2.5.4, standalone). Per-version
 evidence: stage5-evidence/multiversion/<mc>/. Remaining coverage question for
 later: 1.20.2/1.20.4/1.20.6 (DH ships them; not yet ported).
 
+**STATISTICAL STRUCTURES COMPLETE (2026-08-23, backlog item 5 delivered):**
+distant villages, ocean monuments, desert pyramids, jungle temples, pillager
+outposts and woodland mansions render at their seed-exact positions on all 11
+supported versions. Positions come from the level's own
+ChunkGeneratorStructureState placement calculators (vanilla's real
+isStructureChunk path: spacing/salt/frequency/exclusion zones, pure seed
+math, no chunk generation); the biome gate is approximated with our sampled
+biome and measured; appearance is deterministic position-hashed template
+boxes in our column format, height-snapped per element (village = 6-12
+biome-wood houses + path speckle, monument = stepped prismarine mass on the
+ocean floor, pyramid + corner towers, mossy temple, outpost tower, dark-oak
+mansion). Igloos, shipwrecks and buried structures skipped by design. New
+`structures` config field (default true). The structure-placement API surface
+is byte-identical across all 7 version families (javap-verified); the only
+drift, ChunkPos record accessors on 26.x, is avoided via getMinBlockX().
+Verification (stage6-evidence/structures/): precision/recall vs r96 vanilla
+truth on 26.2 and 1.21.1, A/B sheets at the village/monument vantages, r512
+throughput unchanged, all-version build + 1.20.1/1.21.11 smokes green.
+
 Ordered by expected value, revisited against community reaction:
 1. **Server-side mode (v0.2)** — run as the DH server generator: kills pregen ceremony for operators; the ops-cost story from the research docs.
 2. **Datapack/density-JSON generality** — evaluate arbitrary density-function DAGs (Terralith support) instead of auto-disabling.
 3. **Parallel evaluator** — multi-thread the sampling (measured 18.5× is single-threaded; cores are free speedup), then consider GPU.
 4. **Nether/End** — ceiling terrain needs 3D treatment; End islands are a different function.
-5. **Statistical structures** — village/monument hints at distance.
+5. ~~**Statistical structures** — village/monument hints at distance.~~ DONE (above).
 6. **Upstream conversation with the DH team** — offer the generator as a contribution path if they want it native.
 
 ---

@@ -71,7 +71,10 @@ dependencies {
         // into the mojmap dev namespace; a release jar in run/mods cannot load.
         if (project.hasProperty('ih_terralith') && project.hasProperty('terralith_version_id')) {
             modRuntimeOnly "maven.modrinth:terralith:${project.terralith_version_id}"
-            modRuntimeOnly "maven.modrinth:lithostitched:${project.lithostitched_version_id}"
+            // 1.20.x Terralith is standalone; 1.21.x Terralith requires Lithostitched
+            if (project.hasProperty('lithostitched_version_id')) {
+                modRuntimeOnly "maven.modrinth:lithostitched:${project.lithostitched_version_id}"
+            }
         }
     } else {
         // 26.2 setup unchanged from v0.1: plain classpath entry, discovered by fabric-loader

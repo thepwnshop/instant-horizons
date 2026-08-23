@@ -34,6 +34,9 @@ def log(msg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--log", required=True)
+    ap.add_argument("--project", default=None,
+                    help="MC version subproject, e.g. 1.21.3 (multi-version scaffold); "
+                         "runs :<project>:runServer with run dir versions/<project>/run")
     ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--linger", type=int, default=25)
     ap.add_argument("--prop", action="append", default=[])
@@ -42,16 +45,19 @@ def main():
     ap.add_argument("--keep-world-to")
     args = ap.parse_args()
 
-    if args.fresh and (ROOT / "run" / "world").exists():
-        shutil.rmtree(ROOT / "run" / "world")
-        log("deleted run/world (fresh)")
+    run_dir = (ROOT / "versions" / args.project / "run") if args.project else (ROOT / "run")
+    task = f":{args.project}:runServer" if args.project else "runServer"
+
+    if args.fresh and (run_dir / "world").exists():
+        shutil.rmtree(run_dir / "world")
+        log(f"deleted {run_dir / 'world'} (fresh)")
 
     props = [f"-D{p}" for p in args.prop]
     logfile = Path(args.log)
     logfile.parent.mkdir(parents=True, exist_ok=True)
-    log(f"starting server {props}; log: {logfile}")
+    log(f"starting server {task} {props}; log: {logfile}")
     with open(logfile, "w") as lf:
-        proc = subprocess.Popen([GRADLEW, "runServer", *props], cwd=ROOT,
+        proc = subprocess.Popen([GRADLEW, task, *props], cwd=ROOT,
                                 stdout=lf, stderr=subprocess.STDOUT)
         try:
             rcon = wait_for_rcon()
@@ -87,7 +93,7 @@ def main():
         dest = Path(args.keep_world_to)
         if dest.exists():
             shutil.rmtree(dest)
-        shutil.copytree(ROOT / "run" / "world", dest,
+        shutil.copytree(run_dir / "world", dest,
                         ignore=lambda d, n: {x for x in n if x == "session.lock"})
         log(f"world copied to {dest}")
 

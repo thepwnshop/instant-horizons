@@ -57,12 +57,117 @@ seam + spawn-region observations.
 
 ## 3.2 Performance & threading (2-hour mixed session)
 
-TODO
+**Setup (`tools/stage3_session.py`, data in `session/`):** dedicated dev
+server (view-distance 12) + connected dev client (vanilla RD 12, DH RD 512) on
+AI-MOTHERSHIP, fresh seed-8675309 world, default config. Player (spectator)
+teleport-burst-moved every 5 min (8 x 48-block steps, ~380-block square
+circuit, 25 legs). DH's natural server-side distant generation drove our
+generator the whole session — no synthetic pregen needed (fallback logic
+armed but never triggered; `progress.txt` line "natural IH worldgen active").
+
+**Scale of the mixed load:** 82,942 `generateLod` calls, 47.4M density evals,
+5.6M biome samples, 3.06M trees, 1,007 busy-thread-seconds (~8.4 avg-parallel
+minutes of our work spread across the 2 h), stride mix
+{4=1022, 8=3072, 16=12889, 32=48951} + 17,008 beyond-cap air sections (the
+fringe at the DH-RD-512 = cap-512 boundary, expected). Session end was clean
+(`generator closing` on server stop).
+
+**(a) Tick times — `session/mspt.csv`, 120 one-minute `tick query` samples:**
+
+| | min | median | mean | p95 | max | budget |
+|---|---|---|---|---|---|---|
+| server MSPT (ms) | 0.6 | **1.1** | 0.99 | 1.4 | **1.9** | 50 |
+
+Mean first hour 1.03 ms vs second hour 0.95 ms — no degradation. Zero
+"Can't keep up!" warnings in the server log.
+
+**Main-thread verification:** every `[IH] generateLod` log line in the 2-h
+server log runs on a `DH-World Gen Thread[0..15]`; **0 lines** on `Server
+thread` (or any other thread). Our only Server-thread work is the level-load
+registration + config read. Zero exceptions attributable to us (log grep
+excludes the usual offline-dev authlib noise).
+
+**(b) Memory — `session/memory.csv`, RSS + jcmd heap every 5 min, 25 samples:**
+
+| Process | t=0.5 min | t=10 min (warmed) | t=120 min | verdict |
+|---|---|---|---|---|
+| server JVM RSS | 1,700 MB | 1,942 MB | 2,018 MB | +76 MB over the final 110 min, plateaued (last 40 min: 2,010→2,018); heap committed pinned at 1,444 MB — **flat, no leak** |
+| client JVM RSS | 2,712 MB | ~2,900 MB | 3,139 MB | GC sawtooth 2,712–3,261, no monotonic trend — flat |
+
+**(c) Fixes made:** none required by the run itself. (Pre-run, one latent bug
+was fixed in the driver, not the mod: a float-vs-None comparison in
+`stage3_session.py`'s movement scheduler.)
 
 ## 3.3 Safety rails
 
-TODO
+**(a) Overworld-only** (`logs/stage3-smoke-vanilla.log`): fresh vanilla server
+boot registers exactly one generator — the overworld — and logs
+`skipping non-overworld level [minecraft:the_nether]` / `[minecraft:the_end]`;
+zero nether/end registrations (their `close()` summaries don't exist because
+no generator was ever created for them).
+
+**(b) Non-vanilla detection** (`VanillaWorldgenCheck`): three checks at level
+load — generator class must be vanilla `NoiseBasedChunkGenerator`;
+noise-settings registry key must be a vanilla overworld preset
+(`overworld`/`large_biomes`/`amplified`); and a **density fingerprint**: a
+reference `RandomState` is built from the game's code-side
+`VanillaRegistries` (datapack-independent) with the level's seed, and
+`finalDensity` is compared at 175 fixed probe points against the level's
+actual router. Key equality alone proves nothing (datapacks override the json
+behind `minecraft:overworld`), but any modified density function, noise
+parameter or noise setting changes `finalDensity` somewhere and fails the
+fingerprint. Fail-closed: if the check itself errors, we stand down.
+
+**(c) Real Terralith world** (`logs/stage3-terralith.log`): Terralith
+**v2.6.4 for MC 26.2** (datapack zip from Modrinth, 3,001,471 bytes, license
+**LicenseRef-Stardust-Labs-License** as stated on Modrinth), installed via
+`world/datapacks` + `initial-enabled-packs`. On boot:
+
+```
+[IH] standing down on level [minecraft:overworld]: the level's density functions differ
+from vanilla [minecraft:overworld] (finalDensity at [-7907,-60,-7907] is
+[0.0388563558104265], vanilla would be [0.03884590828684335]) - a worldgen datapack or
+mod is active. Distant Horizons' own generator will handle this world; ...
+```
+
+DH's own generator then ran a clean r32 pregen (20.0 s, ~216 cps — BatchGen
+FEATURES speed, vs our ~1,000+ cps): the resulting sqlite has 257 detail-0
+rows, **247 of them carrying `terralith:*` biomes** (brushland, highlands,
+gravel_beach...), 386/393 rows with dirt, plus leaf_litter/glow_lichen/
+pointed_dripstone — unambiguously DH-generated real-chunk data, zero rows
+from us.
+
+**Vanilla control** (same build, `logs/stage3-smoke-vanilla.log`): the
+fingerprint passes and we DO register:
+`[IH] registered world generator override for level [minecraft:overworld]
+(seed [8675309], ..., config enabled [true] maxGenerationDistanceChunks [512]
+vegetation [true])`.
+
+**(d) Kill-switch:** see 3.4 `enabled`.
 
 ## 3.4 Minimal config
 
-TODO
+`config/instant-horizons.json` — plain JSON via Minecraft's bundled Gson (no
+new dependencies), created with defaults on first run
+(`logs/stage3-smoke-vanilla.log`: `[IH] wrote default config ...`), re-read at
+every level load. README documents all three fields; **file-only for v0.1 (no
+GUI), noted in README**. Each option exercised once on AI-MOTHERSHIP:
+
+- **`enabled: false`** (`logs/stage3-config-disabled.log`): boot logs
+  `[IH] disabled in config/instant-horizons.json (enabled: false); NOT
+  registering ...` — no registration, no generator close summary; DH alone.
+- **`maxGenerationDistanceChunks: 64`** (`logs/stage3-config-cap64.log`):
+  r128 pregen → generator summary `sectionsBeyondDistanceCap [3073]`,
+  `callsByStride {4=1024}`. Sqlite extent check: exactly **1,024 terrain rows,
+  all within 1,024 blocks (=64 chunks) Chebyshev of the reference point**, and
+  3,073 air-only rows starting right at the cap edge. (The reference is the
+  actual world spawn (0,64) — the section grid shifts one row in Z vs a naive
+  (0,0) assumption, confirming the distance really is measured from
+  spawn/player.)
+- **`vegetation: false`** (`logs/stage3-config-vegoff.log`): r64 pregen →
+  `treesPlaced [0]`; sqlite contains **zero leaves/log entries from us** (the
+  only vegetation in the DB is 1 detail-0 row + mips at spawn — DH's import of
+  the real spawn chunks, which also carries dirt/leaf_litter; KNOWN-ISSUES
+  #7). Capture `captures/vegoff/vegoff-ob1000.png`: the same ob1000 vantage
+  that shows canopy texture in the Stage 2 sheets renders bare smooth
+  grassland — trees gone, terrain/biomes intact.

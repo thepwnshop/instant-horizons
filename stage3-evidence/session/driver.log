@@ -1,0 +1,56 @@
+[stage3_session 22:15:16] fresh world, default IH config
+[capture_once 22:15:16] client DH config: enableDistantGeneration=True (patched 1 entries), RD 512
+[capture_once 22:15:16] options.txt renderDistance -> 12
+[stage3_session 22:15:36] RCON up; starting client
+[stage3_session 22:15:56] player [Player181] joined; spectator + start position
+[stage3_session 22:16:27] t=0.5min memory sampled
+[stage3_session 22:18:53] t=2.9min moved player to [384,80] (leg 2)
+[stage3_session 22:18:57] natural IH worldgen active (2 progress lines)
+[stage3_session 22:21:27] t=5.5min memory sampled
+[stage3_session 22:23:54] t=8.0min moved player to [384,464] (leg 3)
+[stage3_session 22:26:28] t=10.5min memory sampled
+[stage3_session 22:28:54] t=13.0min moved player to [0,464] (leg 4)
+[stage3_session 22:31:29] t=15.5min memory sampled
+[stage3_session 22:33:55] t=18.0min moved player to [0,80] (leg 5)
+[stage3_session 22:36:30] t=20.6min memory sampled
+[stage3_session 22:38:56] t=23.0min moved player to [384,80] (leg 6)
+[stage3_session 22:41:31] t=25.6min memory sampled
+[stage3_session 22:43:57] t=28.0min moved player to [384,464] (leg 7)
+[stage3_session 22:46:31] t=30.6min memory sampled
+[stage3_session 22:48:58] t=33.0min moved player to [0,464] (leg 8)
+[stage3_session 22:51:32] t=35.6min memory sampled
+[stage3_session 22:53:58] t=38.0min moved player to [0,80] (leg 9)
+[stage3_session 22:56:33] t=40.6min memory sampled
+[stage3_session 22:58:59] t=43.1min moved player to [384,80] (leg 10)
+[stage3_session 23:01:34] t=45.6min memory sampled
+[stage3_session 23:04:00] t=48.1min moved player to [384,464] (leg 11)
+[stage3_session 23:06:34] t=50.6min memory sampled
+[stage3_session 23:09:00] t=53.1min moved player to [0,464] (leg 12)
+[stage3_session 23:11:35] t=55.6min memory sampled
+[stage3_session 23:14:01] t=58.1min moved player to [0,80] (leg 13)
+[stage3_session 23:16:36] t=60.7min memory sampled
+[stage3_session 23:19:02] t=63.1min moved player to [384,80] (leg 14)
+[stage3_session 23:21:37] t=65.7min memory sampled
+[stage3_session 23:24:03] t=68.1min moved player to [384,464] (leg 15)
+[stage3_session 23:26:38] t=70.7min memory sampled
+[stage3_session 23:29:04] t=73.1min moved player to [0,464] (leg 16)
+[stage3_session 23:31:38] t=75.7min memory sampled
+[stage3_session 23:34:04] t=78.1min moved player to [0,80] (leg 17)
+[stage3_session 23:36:39] t=80.7min memory sampled
+[stage3_session 23:39:05] t=83.2min moved player to [384,80] (leg 18)
+[stage3_session 23:41:40] t=85.7min memory sampled
+[stage3_session 23:44:06] t=88.2min moved player to [384,464] (leg 19)
+[stage3_session 23:46:40] t=90.7min memory sampled
+[stage3_session 23:49:06] t=93.2min moved player to [0,464] (leg 20)
+[stage3_session 23:51:41] t=95.7min memory sampled
+[stage3_session 23:54:07] t=98.2min moved player to [0,80] (leg 21)
+[stage3_session 23:56:42] t=100.8min memory sampled
+[stage3_session 23:59:08] t=103.2min moved player to [384,80] (leg 22)
+[stage3_session 00:01:42] t=105.8min memory sampled
+[stage3_session 00:04:09] t=108.2min moved player to [384,464] (leg 23)
+[stage3_session 00:06:43] t=110.8min memory sampled
+[stage3_session 00:09:09] t=113.2min moved player to [0,464] (leg 24)
+[stage3_session 00:11:44] t=115.8min memory sampled
+[stage3_session 00:14:10] t=118.2min moved player to [0,80] (leg 25)
+[stage3_session 00:15:56] session time reached; final samples + shutdown
+[stage3_session 00:15:58] DONE

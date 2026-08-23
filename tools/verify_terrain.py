@@ -28,7 +28,7 @@ import os
 import sqlite3
 import struct
 import sys
-from compression import zstd
+import zstd_compat as zstd
 
 RING_EDGES = [(1024, "stride4_ring(<=1024)"), (2048, "stride8_ring(1024..2048)"),
               (4096, "stride16_ring(2048..4096)"), (1 << 60, "stride32_ring(>4096)")]

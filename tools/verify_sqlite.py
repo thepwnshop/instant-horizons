@@ -14,7 +14,7 @@ Usage: python verify_sqlite.py <path-to-DistantHorizons.sqlite> [label]
 import sqlite3
 import sys
 from collections import Counter
-from compression import zstd
+import zstd_compat as zstd
 
 MARKERS = ["diamond_block", "gold_block", "minecraft:stone", "grass_block", "dirt", "water", "plains"]
 

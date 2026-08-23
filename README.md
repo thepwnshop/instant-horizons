@@ -140,6 +140,7 @@ there is intentionally no config screen.**
   | Minecraft | Instant Horizons file | Distant Horizons | Fabric loader |
   |---|---|---|---|
   | 26.2 | `instant-horizons-0.1.0+26.2.jar` | 3.2.0-b-26.2 | ≥ 0.19.0 |
+  | 1.21.11 | `instant-horizons-0.1.0+1.21.11.jar` | 3.2.0-b-1.21.11 | ≥ 0.16.0 |
   | 1.21.1 | `instant-horizons-0.1.0+1.21.1.jar` | 3.2.0-b-1.21.1 | ≥ 0.16.0 |
   | 1.20.1 | `instant-horizons-0.1.0+1.20.1.jar` | 3.2.0-b-1.20.1 | ≥ 0.15.0 |
 

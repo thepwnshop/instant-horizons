@@ -115,6 +115,8 @@ public final class AutoScreenshot
 			long settleMs = Long.getLong("instanthorizons.autoScreenshotSettleSecs", 12) * 1000L;
 
 			Minecraft mc = waitForWorldJoin();
+			forceCaptureSize(mc);
+			hideHud(mc);
 			MinecraftServer server = mc.getSingleplayerServer();
 			if (server == null)
 			{
@@ -189,6 +191,73 @@ public final class AutoScreenshot
 			LOGGER.error("[IH] auto-screenshot failed", t);
 			try { quit(Minecraft.getInstance()); } catch (Throwable ignored) { }
 		}
+	}
+
+	/**
+	 * Optional {@code -Dinstanthorizons.captureSize=<width>x<height>}: force the
+	 * client window (and therefore the screenshot framebuffer) to an exact size.
+	 * Needed because the headless ssh session's virtual desktop is ~1024x768 and
+	 * Windows clamps decorated resizable windows to roughly that (the
+	 * SM_CXMAXTRACK / SM_CYMAXTRACK limit), which capped earlier captures at
+	 * 1028x749. Borderless fixed-size windows are exempt from the clamp, so the
+	 * frame is stripped before the resize.
+	 */
+	private static void forceCaptureSize(Minecraft mc) throws InterruptedException
+	{
+		String size = System.getProperty("instanthorizons.captureSize");
+		if (size == null) { return; }
+		final int width;
+		final int height;
+		try
+		{
+			String[] parts = size.toLowerCase().split("x");
+			width = Integer.parseInt(parts[0].trim());
+			height = Integer.parseInt(parts[1].trim());
+		}
+		catch (Exception e)
+		{
+			LOGGER.error("[IH] bad -Dinstanthorizons.captureSize value [" + size + "], expected <width>x<height>");
+			return;
+		}
+
+		CountDownLatch latch = new CountDownLatch(1);
+		mc.execute(() -> {
+			long handle = mc.getWindow().handle();
+			org.lwjgl.glfw.GLFW.glfwSetWindowAttrib(handle, org.lwjgl.glfw.GLFW.GLFW_DECORATED, org.lwjgl.glfw.GLFW.GLFW_FALSE);
+			org.lwjgl.glfw.GLFW.glfwSetWindowAttrib(handle, org.lwjgl.glfw.GLFW.GLFW_RESIZABLE, org.lwjgl.glfw.GLFW.GLFW_FALSE);
+			org.lwjgl.glfw.GLFW.glfwSetWindowPos(handle, 0, 0);
+			org.lwjgl.glfw.GLFW.glfwSetWindowSize(handle, width, height);
+			latch.countDown();
+		});
+		latch.await(15, TimeUnit.SECONDS);
+		Thread.sleep(1_000);
+		LOGGER.info("[IH] auto-screenshot: capture size requested [" + width + "x" + height
+				+ "], framebuffer now [" + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight() + "]");
+	}
+
+	/**
+	 * Hide the whole HUD (chat included) for clean captures, same as pressing F1.
+	 * MC 26.2 keeps the flag in {@code Hud.isHidden} with no public setter, so a
+	 * reflective write is used (dev-run-only tooling, unobfuscated names); if that
+	 * ever breaks, the startup chat (DH's GC and renderer warnings) is cleared
+	 * instead so it cannot sit in the first ~10 s of frames.
+	 */
+	private static void hideHud(Minecraft mc)
+	{
+		mc.execute(() -> {
+			try
+			{
+				java.lang.reflect.Field field = net.minecraft.client.gui.Hud.class.getDeclaredField("isHidden");
+				field.setAccessible(true);
+				field.setBoolean(mc.gui.hud, true);
+				LOGGER.info("[IH] auto-screenshot: HUD hidden for capture");
+			}
+			catch (Throwable t)
+			{
+				LOGGER.warn("[IH] auto-screenshot: could not hide HUD (" + t + "), clearing chat instead");
+				mc.gui.hud.getChat().clearMessages(true);
+			}
+		});
 	}
 
 	private static List<Vantage> parseScript(Path path) throws Exception

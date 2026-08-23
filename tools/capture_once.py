@@ -77,6 +77,9 @@ def main():
     ap.add_argument("--out-dir")
     ap.add_argument("--timeout", type=int, default=1500)
     ap.add_argument("--log-file")
+    ap.add_argument("--prop", action="append", default=[],
+                    help='extra system property "key=value" forwarded to the client JVM '
+                         '(e.g. instanthorizons.disable=true for a DH-only control session)')
     args = ap.parse_args()
 
     save = RUNCLIENT / "saves" / args.save_name
@@ -124,7 +127,8 @@ def main():
              "-Dinstanthorizons.autoScreenshot=" + str(args.first_settle),
              "-Dinstanthorizons.autoScreenshotScript=" + str(vfile),
              "-Dinstanthorizons.autoScreenshotSettleSecs=" + str(args.settle),
-             "-Dinstanthorizons.quickPlayWorld=" + args.save_name],
+             "-Dinstanthorizons.quickPlayWorld=" + args.save_name]
+            + [f"-D{p}" for p in args.prop],
             cwd=ROOT, stdout=lf, stderr=subprocess.STDOUT)
         try:
             proc.wait(timeout=args.timeout)

@@ -38,3 +38,16 @@ polish queue before Stage 4 if trivially cheap.*
    rows near spawn show real palettes (dirt etc.) even in an otherwise
    untouched far field. Cosmetically invisible; noted so sqlite audits don't
    misread it.
+
+## Shaders (Stage 4 spot-check)
+
+8. **Shaders work; one spot-check, not a full pass.** Our terrain renders
+   correctly under Iris 1.11.2 + Sodium 0.9.1 + Complementary Reimagined
+   r5.8.1 on MC 26.2 (`docs/img/shaders-complementary.png` — seed-derived
+   LODs visible through the pack's atmosphere/fog, no black or glowing
+   terrain). Caveats: with Iris active, DH switches itself to its deprecated
+   raw-OpenGL rendering engine and warns in chat that visual issues are
+   possible (a DH/Iris limitation that applies to all DH terrain, not
+   specifically ours); shader fog naturally hides the farthest LOD rings; and
+   this was a single automated screenshot session — the 2-hour stability
+   profile (Stage 3.2) ran shaderless. Long shader sessions are untested.

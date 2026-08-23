@@ -83,6 +83,10 @@ loom {
             if (System.getProperty('instanthorizons.quickPlayWorld') != null) {
                 programArgs '--quickPlaySingleplayer', System.getProperty('instanthorizons.quickPlayWorld')
             }
+            // Stage 3.2 mixed-session profiling: auto-join a (local) dedicated server
+            if (System.getProperty('instanthorizons.quickPlayServer') != null) {
+                programArgs '--quickPlayMultiplayer', System.getProperty('instanthorizons.quickPlayServer')
+            }
             programArgs '--width', '1920', '--height', '1080'
         }
     }
@@ -95,6 +99,11 @@ loom {
 tasks.register('prepareServerRun') {
     def runDirFile = new File(projectDir, 'run')
     def seed = System.getProperty('instanthorizons.seed', '8675309')
+    // Stage 3.3 (Terralith run): -Dinstanthorizons.initialPacks=vanilla,file/pack.zip
+    // enables world/datapacks/pack.zip at world creation.
+    // Stage 3.2 (mixed session): -Dinstanthorizons.viewDistance=12 for real-chunk load around the player.
+    def initialPacks = System.getProperty('instanthorizons.initialPacks', '')
+    def viewDistance = System.getProperty('instanthorizons.viewDistance', '4')
     doLast {
         runDirFile.mkdirs()
         new File(runDirFile, 'eula.txt').text = 'eula=true\n'
@@ -105,14 +114,14 @@ online-mode=false
 spawn-protection=0
 max-tick-time=-1
 sync-chunk-writes=false
-view-distance=4
+view-distance=${viewDistance}
 simulation-distance=4
 server-port=25899
 enable-rcon=true
 rcon.port=25898
 rcon.password=dhspike
 motd=instant horizons stage1
-"""
+""" + (initialPacks ? "initial-enabled-packs=${initialPacks}\n" : "")
     }
 }
 

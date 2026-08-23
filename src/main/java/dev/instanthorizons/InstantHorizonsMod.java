@@ -77,14 +77,36 @@ public class InstantHorizonsMod implements ModInitializer
 					return;
 				}
 
-				InstantHorizonsWorldGenerator generator = new InstantHorizonsWorldGenerator(event.value.levelWrapper, serverLevel);
+				// task 3.4: config is re-read on every level load so edits
+				// apply on the next world (re)join without a game restart
+				InstantHorizonsConfig config = InstantHorizonsConfig.load();
+				if (!config.enabled)
+				{
+					LOGGER.info("[IH] disabled in config/instant-horizons.json (enabled: false); NOT registering for level ["
+							+ levelName + "] — Distant Horizons' own generator will handle it");
+					return;
+				}
+
+				// task 3.3: stand down on non-vanilla worldgen rather than
+				// paint terrain that would not match the real world
+				String nonVanillaReason = VanillaWorldgenCheck.nonVanillaReason(serverLevel);
+				if (nonVanillaReason != null)
+				{
+					LOGGER.info("[IH] standing down on level [" + levelName + "]: " + nonVanillaReason
+							+ ". Distant Horizons' own generator will handle this world;"
+							+ " Instant Horizons only accelerates vanilla overworld terrain (see README).");
+					return;
+				}
+
+				InstantHorizonsWorldGenerator generator = new InstantHorizonsWorldGenerator(event.value.levelWrapper, serverLevel, config);
 				DhApiResult<Void> result = DhApi.worldGenOverrides.registerWorldGeneratorOverride(event.value.levelWrapper, generator);
 				if (result.success)
 				{
 					LOGGER.info("[IH] registered world generator override for level [" + levelName + "]"
 							+ " (seed [" + serverLevel.getSeed() + "], seaLevel [" + serverLevel.getSeaLevel() + "],"
 							+ " y [" + serverLevel.getMinY() + ".." + serverLevel.getMaxY() + "],"
-							+ " spawn [" + serverLevel.getRespawnData().pos().getX() + "," + serverLevel.getRespawnData().pos().getZ() + "])");
+							+ " spawn [" + serverLevel.getRespawnData().pos().getX() + "," + serverLevel.getRespawnData().pos().getZ() + "],"
+							+ " config " + config + ")");
 				}
 				else
 				{

@@ -157,6 +157,9 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 
 	private final IDhApiLevelWrapper levelWrapper;
 	private final ServerLevel serverLevel;
+	private final InstantHorizonsConfig config;
+	/** {@code maxGenerationDistanceChunks} in blocks (task 3.4); sections farther than this are submitted as empty air */
+	private final long maxClaimDistanceBlocks;
 	private final DensityFunction finalDensity;
 	private final BiomeSource biomeSource;
 	private final Climate.Sampler climateSampler;
@@ -181,6 +184,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	private final AtomicLong treeCount = new AtomicLong();
 	private final AtomicLong sampledColumnCount = new AtomicLong();
 	private final AtomicLong busyNanos = new AtomicLong();
+	private final AtomicLong beyondCapCount = new AtomicLong();
 	private final ConcurrentHashMap<Integer, AtomicLong> callsByStride = new ConcurrentHashMap<>();
 
 	/**
@@ -203,10 +207,12 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 
 
 
-	public InstantHorizonsWorldGenerator(IDhApiLevelWrapper levelWrapper, ServerLevel serverLevel)
+	public InstantHorizonsWorldGenerator(IDhApiLevelWrapper levelWrapper, ServerLevel serverLevel, InstantHorizonsConfig config)
 	{
 		this.levelWrapper = levelWrapper;
 		this.serverLevel = serverLevel;
+		this.config = config;
+		this.maxClaimDistanceBlocks = config.maxGenerationDistanceChunks * 16L;
 		this.finalDensity = serverLevel.getChunkSource().randomState().router().finalDensity();
 		this.biomeSource = serverLevel.getChunkSource().getGenerator().getBiomeSource();
 		this.climateSampler = serverLevel.getChunkSource().randomState().sampler();
@@ -270,8 +276,39 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		int blockMinZ = chunkPosMinZ * 16;
 		int sectionBlockWidth = width * columnBlockWidth;
 
+		// ---- task 3.4: distance cap — beyond maxGenerationDistanceChunks we
+		// claim nothing. DH's queue contract does not let a generator decline a
+		// section (Stage 0.4), and the pooled data source may carry another
+		// section's columns, so beyond-cap sections are explicitly filled with
+		// lit air (renders as nothing).
+		long playerDistance = this.chebyshevDistanceToNearestPlayer(
+				blockMinX + sectionBlockWidth / 2, blockMinZ + sectionBlockWidth / 2);
+		if (playerDistance > this.maxClaimDistanceBlocks)
+		{
+			BlockPalette capPal = this.resolvePalette();
+			ArrayList<DhApiTerrainDataPoint> airColumn = new ArrayList<>(1);
+			airColumn.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, 0, this.airTopRelativeY, capPal.air, capPal.plainsBiome));
+			for (int x = 0; x < width; x++)
+			{
+				for (int z = 0; z < width; z++)
+				{
+					dataSource.setApiDataPointColumn(x, z, airColumn);
+				}
+			}
+			resultConsumer.accept(dataSource);
+			if (this.beyondCapCount.getAndIncrement() == 0)
+			{
+				LOGGER.info("[IH] section at blockMin [" + blockMinX + "," + blockMinZ + "] is [" + playerDistance
+						+ "] blocks out, beyond maxGenerationDistanceChunks [" + this.config.maxGenerationDistanceChunks
+						+ "]; submitting empty air (this is logged once)");
+			}
+			this.generateCallCount.incrementAndGet();
+			this.busyNanos.addAndGet(System.nanoTime() - startNanos);
+			return;
+		}
+
 		// ---- task 1.3: pick the stride from the distance to the nearest player ----
-		int stride = this.strideForSection(blockMinX + sectionBlockWidth / 2, blockMinZ + sectionBlockWidth / 2);
+		int stride = strideForDistance(playerDistance);
 
 		// stride in data-column units; at coarse detail levels never sample finer than one column
 		int strideCols = Math.max(1, stride / columnBlockWidth);
@@ -317,7 +354,8 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		this.biomeSampleCount.addAndGet((long) bGridPoints * bGridPoints);
 
 		// ---- task 2.4: deterministic tree cells (section + 1-cell ring) ----
-		TreeCells trees = (columnBlockWidth <= TREE_CELL)
+		// (task 3.4: `vegetation: false` in the config skips them entirely)
+		TreeCells trees = (this.config.vegetation && columnBlockWidth <= TREE_CELL)
 				? this.computeTreeCells(pal, grid, gridPoints, strideCols, columnBlockWidth,
 						blockMinX, blockMinZ, width, biomeGrid, bGridPoints, bStrideCols)
 				: null;
@@ -376,13 +414,12 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	//==================//
 
 	/**
-	 * Stride in blocks for a section centered at the given block position, per
-	 * {@link #STRIDE_DISTANCE_TABLE}. Reference point: nearest online player,
-	 * else world spawn.
+	 * Stride in blocks for a section at the given Chebyshev distance (blocks)
+	 * from the nearest online player (else world spawn), per
+	 * {@link #STRIDE_DISTANCE_TABLE}.
 	 */
-	private int strideForSection(int centerBlockX, int centerBlockZ)
+	private static int strideForDistance(long dist)
 	{
-		long dist = this.chebyshevDistanceToNearestPlayer(centerBlockX, centerBlockZ);
 		for (int[] entry : STRIDE_DISTANCE_TABLE)
 		{
 			if (dist <= entry[0]) { return entry[1]; }
@@ -904,6 +941,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 				+ " distinctBiomes [" + this.biomeCache.size() + "]"
 				+ " treesPlaced [" + this.treeCount.get() + "]"
 				+ " busySeconds(sum over threads) [" + String.format("%.1f", this.busyNanos.get() / 1.0e9) + "]"
+				+ " sectionsBeyondDistanceCap [" + this.beyondCapCount.get() + "]"
 				+ " callsByStride " + this.callsByStride);
 	}
 }

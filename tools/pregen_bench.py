@@ -11,10 +11,14 @@ import sys
 import time
 
 sys.path.insert(0, __import__("os").path.dirname(__file__))
+import os
 import socket
 import struct
 
-HOST, PORT, PASSWORD = "127.0.0.1", 25898, "dhspike"
+# default 25890 (moved off 25898: a foreign server.jar on AI-MOTHERSHIP binds 25898)
+HOST = "127.0.0.1"
+PORT = int(os.environ.get("IH_RCON_PORT", "25890"))
+PASSWORD = "dhspike"
 
 
 class Rcon:

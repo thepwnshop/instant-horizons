@@ -3,11 +3,15 @@
 
 Usage: python rcon.py "<command>" ["<command>" ...]
 """
+import os
 import socket
 import struct
 import sys
 
-HOST, PORT, PASSWORD = "127.0.0.1", 25898, "dhspike"
+# default 25890 (moved off 25898: a foreign server.jar on AI-MOTHERSHIP binds 25898)
+HOST = "127.0.0.1"
+PORT = int(os.environ.get("IH_RCON_PORT", "25890"))
+PASSWORD = "dhspike"
 
 
 def send_packet(sock, req_id, ptype, payload):

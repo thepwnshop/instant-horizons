@@ -45,7 +45,14 @@ dependencies {
     }
     // else: 26.x ships unobfuscated (mojmap names in the jar itself), no mappings step
 
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    if (obfuscatedMc) {
+        // remap pipeline: modImplementation makes Loom read the loader's
+        // installer json and put its runtime deps (ASM, mixin, ...) on the dev
+        // classpath; plain `implementation` launches without ASM and dies
+        modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    }
 
     // Full DH mod jar: compile-time API + runtime mod. DH JiJ-bundles the Fabric
     // API pieces it needs, so no separate fabric-api dependency (verified for
@@ -53,6 +60,11 @@ dependencies {
     if (obfuscatedMc) {
         // release jar carries intermediary MC refs -> Loom must remap it into the dev namespace
         modImplementation "maven.modrinth:distanthorizons:${project.dh_version}"
+        // dev env only: fabric-loader does not read DH's JiJ-nested Fabric API
+        // in dev, so DH's hard deps need the API on the dev mod classpath
+        if (project.hasProperty('fabric_api_version') && project.fabric_api_version) {
+            modRuntimeOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+        }
     } else {
         // 26.2 setup unchanged from v0.1: plain classpath entry, discovered by fabric-loader
         implementation "maven.modrinth:distanthorizons:${project.dh_version}"
@@ -150,9 +162,9 @@ max-tick-time=-1
 sync-chunk-writes=false
 view-distance=${viewDistance}
 simulation-distance=4
-server-port=25899
+server-port=25891
 enable-rcon=true
-rcon.port=25898
+rcon.port=25890
 rcon.password=dhspike
 motd=instant horizons dev
 """ + (initialPacks ? "initial-enabled-packs=${initialPacks}\n" : "")

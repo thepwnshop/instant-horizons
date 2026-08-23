@@ -1,0 +1,36 @@
+=== 1.21.8 r64 ===
+FullData rows: 1449
+  DetailLevel 0: 1025 rows, PosX [-15..16], PosZ [-16..16]
+  DetailLevel 1: 289 rows, PosX [-8..8], PosZ [-8..8]
+  DetailLevel 2: 81 rows, PosX [-4..4], PosZ [-4..4]
+  DetailLevel 3: 25 rows, PosX [-2..2], PosZ [-2..2]
+  DetailLevel 4: 9 rows, PosX [-1..1], PosZ [-1..1]
+  DetailLevel 5: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 6: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 7: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 8: 4 rows, PosX [-1..0], PosZ [-1..0]
+  DetailLevel 9: 4 rows, PosX [-1..0], PosZ [-1..0]
+Distinct (CompressionMode, DataFormatVersion): [(4, 2)]
+Mapping blobs decoded: 1449
+Rows whose mapping contains diamond_block or gold_block: 0
+Marker hit counts (rows containing marker):
+  diamond_block: 0
+  gold_block: 0
+  minecraft:stone: 1449
+  grass_block: 986
+  dirt: 25
+  water: 1449
+  plains: 338
+Top 12 blockstate mapping entries across all rows:
+    3959  minecraft:stone_STATE_
+    3946  AIR
+    2816  minecraft:water_STATE_
+    2248  minecraft:sand_STATE_
+    2223  minecraft:grass_block_STATE_
+    1348  minecraft:oak_leaves_STATE_
+     990  minecraft:oak_log_STATE_
+     715  minecraft:gravel_STATE_
+     588  minecraft:birch_leaves_STATE_
+     569  minecraft:acacia_leaves_STATE_
+     504  minecraft:acacia_log_STATE_
+     376  minecraft:birch_log_STATE_

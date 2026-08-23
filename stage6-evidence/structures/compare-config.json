@@ -1,0 +1,96 @@
+[
+ {
+  "name": "monument",
+  "blocks": [
+   "minecraft:prismarine",
+   "minecraft:prismarine_bricks",
+   "minecraft:dark_prismarine",
+   "minecraft:sea_lantern"
+  ],
+  "minColumns": 100,
+  "maxColumns": null,
+  "mergeDist": 6,
+  "pad": 16,
+  "truthTypes": [
+   "minecraft:monument"
+  ]
+ },
+ {
+  "name": "desert_pyramid",
+  "blocks": [
+   "minecraft:sandstone",
+   "minecraft:chiseled_sandstone",
+   "minecraft:cut_sandstone",
+   "minecraft:smooth_sandstone"
+  ],
+  "minColumns": 200,
+  "maxColumns": null,
+  "mergeDist": 4,
+  "pad": 16,
+  "truthTypes": [
+   "minecraft:desert_pyramid"
+  ],
+  "maxDepthBelowSurface": 0
+ },
+ {
+  "name": "mansion",
+  "blocks": [
+   "minecraft:dark_oak_planks"
+  ],
+  "minColumns": 300,
+  "maxColumns": null,
+  "mergeDist": 6,
+  "pad": 16,
+  "truthTypes": [
+   "minecraft:mansion"
+  ]
+ },
+ {
+  "name": "pillager_outpost",
+  "blocks": [
+   "minecraft:dark_oak_planks"
+  ],
+  "minColumns": 12,
+  "maxColumns": 299,
+  "mergeDist": 6,
+  "pad": 16,
+  "truthTypes": [
+   "minecraft:pillager_outpost"
+  ]
+ },
+ {
+  "name": "jungle_temple",
+  "blocks": [
+   "minecraft:mossy_cobblestone"
+  ],
+  "minColumns": 60,
+  "maxColumns": null,
+  "mergeDist": 4,
+  "pad": 16,
+  "truthTypes": [
+   "minecraft:jungle_pyramid"
+  ]
+ },
+ {
+  "name": "village",
+  "blocks": [
+   "minecraft:oak_planks",
+   "minecraft:spruce_planks",
+   "minecraft:birch_planks",
+   "minecraft:acacia_planks",
+   "minecraft:jungle_planks",
+   "minecraft:mangrove_planks",
+   "minecraft:cherry_planks"
+  ],
+  "minColumns": 20,
+  "maxColumns": null,
+  "mergeDist": 12,
+  "pad": 24,
+  "truthTypes": [
+   "minecraft:village_plains",
+   "minecraft:village_savanna",
+   "minecraft:village_snowy",
+   "minecraft:village_taiga"
+  ]
+ }
+]

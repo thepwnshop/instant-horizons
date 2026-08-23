@@ -405,7 +405,9 @@ public final class StructureLayer
 					int size = 5 + (int) ((hi >>> 32) % 5);
 					int height = 4 + (int) ((hi >>> 40) % 3);
 					int houseGround = surface.groundY(houseX, houseZ);
-					if (houseGround < seaLevel) { continue; } // no houses in the water
+					// up to 2 blocks of water is a stilt house (vanilla river
+					// villages do this); deeper is open water, skip
+					if (houseGround < seaLevel - 2) { continue; }
 					int half = size / 2;
 					boxes.add(new Box(houseX - half, houseX + half, houseZ - half, houseZ + half,
 							houseGround + 1, houseGround + 1 + height, wall, true, false));

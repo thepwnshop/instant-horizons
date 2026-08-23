@@ -586,31 +586,46 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 			}
 			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, floorLight, surfaceRel, surfaceRel + 1, pal.floor(profile.floor(), depth), biome));
 
-			// Stage 6: underwater structure mass (ocean monument) sits on the
-			// floor; water fills any gaps and continues above its top
+			// Stage 6: structure mass in a submerged column - a monument sits
+			// fully below the surface (water continues above its top), while a
+			// stilt house in shallow water breaches the surface. Gaps below an
+			// element fill with water up to the sea surface, then air.
 			if (structRuns != null)
 			{
 				int cursor = surfaceRel + 1;
 				for (StructureLayer.Run run : structRuns)
 				{
-					int topRel = Math.min(run.topY() - this.minY, seaRel);
+					int topRel = Math.min(run.topY() - this.minY, this.airTopRelativeY);
 					if (topRel <= cursor) { continue; }
 					int bottomRel = run.bottomY() - this.minY;
 					if (run.toGround() || bottomRel < cursor) { bottomRel = cursor; }
 					if (bottomRel > cursor)
 					{
-						out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, cursor, bottomRel, pal.water, biome));
+						int waterTop = Math.min(bottomRel, seaRel);
+						if (waterTop > cursor)
+						{
+							out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, cursor, waterTop, pal.water, biome));
+						}
+						if (bottomRel > waterTop)
+						{
+							out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, waterTop, bottomRel, pal.air, biome));
+						}
 					}
-					// same depth-based light falloff as the ocean floor
-					int light = Math.max(0, 15 - (seaRel - topRel));
+					// depth-based light falloff for fully submerged tops (same
+					// as the ocean floor); full light once the element breaches
+					int light = (topRel >= seaRel) ? 15 : Math.max(0, 15 - (seaRel - topRel));
 					out.add(DhApiTerrainDataPoint.create((byte) 0, 0, light, bottomRel, topRel, run.block(), biome));
 					cursor = topRel;
 				}
 				if (cursor < seaRel)
 				{
 					out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, cursor, seaRel, pal.water, biome));
+					cursor = seaRel;
 				}
-				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, seaRel, this.airTopRelativeY, pal.air, biome));
+				if (cursor < this.airTopRelativeY)
+				{
+					out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, cursor, this.airTopRelativeY, pal.air, biome));
+				}
 				return;
 			}
 

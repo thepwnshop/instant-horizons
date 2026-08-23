@@ -39,7 +39,15 @@ GROUPS = {
 
 
 def load_truth(path, radius):
-    out = {}  # (cx, cz) -> truth type   (per group)
+    out = {}  # (group, cx, cz) -> truth type
+    if path.endswith(".json"):  # struct_extract.py output
+        for s in json.load(open(path))["structures"]:
+            t = s["type"].split(":", 1)[-1]
+            cx, cz = s["chunkX"], s["chunkZ"]
+            if t not in GROUPS or abs(cx) > radius or abs(cz) > radius:
+                continue
+            out[(GROUPS[t], cx, cz)] = t
+        return out
     with open(path) as f:
         next(f)
         for line in f:

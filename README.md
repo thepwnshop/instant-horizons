@@ -141,11 +141,13 @@ there is intentionally no config screen.**
   |---|---|---|---|
   | 26.2 | `instant-horizons-0.1.0+26.2.jar` | 3.2.0-b-26.2 | ≥ 0.19.0 |
   | 1.21.1 | `instant-horizons-0.1.0+1.21.1.jar` | 3.2.0-b-1.21.1 | ≥ 0.16.0 |
+  | 1.20.1 | `instant-horizons-0.1.0+1.20.1.jar` | 3.2.0-b-1.20.1 | ≥ 0.15.0 |
 
-  More versions are coming (1.20.1 and the rest of the 1.21.x line where DH ships builds). A
-  version is only listed here after passing the full per-version battery: build, headless pregen,
-  accuracy against that version's own generated terrain, Terralith stand-down, and an in-game
-  capture (evidence in `stage5-evidence/multiversion/`).
+  A version is only listed here after passing the full per-version battery: build, headless
+  pregen, accuracy against that version's own generated terrain, and the family-representative
+  in-game capture and Terralith stand-down checks (evidence in `stage5-evidence/multiversion/`).
+  1.20.2/1.20.4/1.20.6 have no Instant Horizons builds yet; 1.21.2 and 1.21.7 have no Distant
+  Horizons build at all (DH ships 1.21.3 and 1.21.8 for those).
 - **Singleplayer** (v0.1 target). The generator is server-side code, but dedicated-server use is
   unsupported until v0.2.
 - **Vanilla overworld worldgen only - by design.** On worlds with non-vanilla worldgen (Terralith
@@ -189,8 +191,8 @@ This repo carries its receipts in-tree; every public number above is reproducibl
 
 One subproject per MC version (`versionProperties/*.properties`, mirroring Distant Horizons'
 own convention); shared sources plus a tiny per-family compat overlay under `versions/overlays/`.
-The per-version JDKs (Java 25 for 26.x, Java 21 for 1.21.x) are fetched automatically via the
-Gradle toolchain. Jars land in `versions/<mc>/build/libs/`.
+The per-version JDKs (Java 25 for 26.x, Java 21 for 1.21.x, Java 17 for 1.20.x) are fetched
+automatically via the Gradle toolchain. Jars land in `versions/<mc>/build/libs/`.
 
 Dev runs:
 

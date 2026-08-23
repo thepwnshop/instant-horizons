@@ -1,0 +1,4 @@
+[13:27:31] [main/INFO] (instant-horizons) [IH] initializing (DH API 7.0.1, DH mod 3.2.0-b)
+[13:27:36] [Server thread/INFO] (instant-horizons) [IH] standing down on level [minecraft:overworld]: the level's density functions differ from vanilla [minecraft:overworld] (finalDensity at [-7907,-60,-7907] is [0.0388563558104265], vanilla would be [0.03884590828684335]) - a worldgen datapack or mod is active. Distant Horizons' own generator will handle this world; Instant Horizons only accelerates vanilla overworld terrain (see README).
+[13:27:40] [Server thread/INFO] (instant-horizons) [IH] skipping non-overworld level [minecraft:the_end] (DH's own generator handles it)
+[13:27:40] [Server thread/INFO] (instant-horizons) [IH] skipping non-overworld level [minecraft:the_nether] (DH's own generator handles it)

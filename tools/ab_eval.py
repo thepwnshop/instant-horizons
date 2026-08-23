@@ -31,6 +31,7 @@ captures (e.g. interrupted from the desktop) it backs off several minutes and
 retries once before failing.
 """
 import argparse
+import os
 import json
 import re
 import shutil
@@ -50,7 +51,8 @@ RUNCLIENT = ROOT / "runClient"
 EV = ROOT / "stage2-evidence"
 GRADLEW = str(ROOT / "gradlew.bat")
 DH_SQLITE_REL = Path("dimensions/minecraft/overworld/data/DistantHorizons.sqlite")
-RCON_HOST, RCON_PORT = "127.0.0.1", 25898
+# default 25890 (moved off 25898: a foreign server.jar on AI-MOTHERSHIP binds 25898)
+RCON_HOST, RCON_PORT = "127.0.0.1", int(os.environ.get("IH_RCON_PORT", "25890"))
 
 # Per-seed config: pregen center (chunk coords, from the Stage 0 sweep regions)
 # and the vantage list (label x y z yaw pitch [night]).

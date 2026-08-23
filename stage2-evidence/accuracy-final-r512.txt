@@ -1,0 +1,5 @@
+detail-0 rows overlapping truth square: 2401
+sampled step=4; spawn-region columns excluded: 2304; empty columns: 0
+stride4_ring(<=1024)         n= 259840 med=1 p90=2 p99=6 signed=0.02 w2=95.7%
+stride8_ring(1024..2048)     n= 333840 med=1 p90=2 p99=9 signed=0.01 w2=92.5%
+TOTAL                        n= 593680 med=1 p90=2 p99=7 signed=0.01 w2=93.9%

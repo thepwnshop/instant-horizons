@@ -23,3 +23,6 @@ stage2-evidence/db/
 stage2-evidence/worlds/
 stage2-evidence/captures/
 stage2-evidence/logs/
+
+# Python tool bytecode
+tools/__pycache__/

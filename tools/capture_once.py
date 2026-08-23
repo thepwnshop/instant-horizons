@@ -19,6 +19,7 @@ existing runClient/saves/<save-name> is reused in place (so a traversal session
 can refine a save and a later capture session can render its result).
 """
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -28,7 +29,9 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
-RUNCLIENT = ROOT / "runClient"
+PROJECT = os.environ.get("IH_PROJECT")
+RUNCLIENT = (ROOT / "versions" / PROJECT / "runClient") if PROJECT else (ROOT / "runClient")
+CLIENT_TASK = f":{PROJECT}:runClient" if PROJECT else "runClient"
 DH_SQLITE_REL = Path("dimensions/minecraft/overworld/data/DistantHorizons.sqlite")
 GRADLEW = str(ROOT / ("gradlew.bat" if sys.platform == "win32" else "gradlew"))
 
@@ -123,7 +126,7 @@ def main():
         f"distantGen {args.distant_gen}, RD {args.render_distance}; log: {logfile}")
     with open(logfile, "w") as lf:
         proc = subprocess.Popen(
-            [GRADLEW, "runClient",
+            [GRADLEW, CLIENT_TASK,
              "-Dinstanthorizons.autoScreenshot=" + str(args.first_settle),
              "-Dinstanthorizons.autoScreenshotScript=" + str(vfile),
              "-Dinstanthorizons.autoScreenshotSettleSecs=" + str(args.settle),

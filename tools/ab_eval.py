@@ -46,8 +46,14 @@ ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 from pregen_bench import Rcon  # noqa: E402
 
-RUN = ROOT / "run"
-RUNCLIENT = ROOT / "runClient"
+# Post-multi-version-scaffold: root `gradlew runServer` would fan out to every
+# subproject, so the harness targets ONE version subproject via IH_PROJECT
+# (e.g. IH_PROJECT=26.2). Unset = legacy root run dirs (pre-scaffold layouts).
+PROJECT = os.environ.get("IH_PROJECT")
+RUN = (ROOT / "versions" / PROJECT / "run") if PROJECT else (ROOT / "run")
+RUNCLIENT = (ROOT / "versions" / PROJECT / "runClient") if PROJECT else (ROOT / "runClient")
+SERVER_TASK = f":{PROJECT}:runServer" if PROJECT else "runServer"
+CLIENT_TASK = f":{PROJECT}:runClient" if PROJECT else "runClient"
 EV = ROOT / "stage2-evidence"
 GRADLEW = str(ROOT / "gradlew.bat")
 DH_SQLITE_REL = Path("dimensions/minecraft/overworld/data/DistantHorizons.sqlite")
@@ -65,6 +71,11 @@ SEEDS = {
             "ob1000    0  260 0 -45  14",
             "ob2000    0  430 0 -45  12",
             "night1000 0  260 0 -45  14 night",
+            # Stage 6 statistical structures: village chunk(-17,22) at block
+            # (-264,360) and ocean monument chunk(34,11) at block (552,184),
+            # both confirmed present in this seed's vanilla truth
+            "village900  -264 240 -540 0 12",
+            "monument700  552 250 -516 0 15",
         ],
     },
     # jagged-peaks region c(0,96) from the Stage 0 seed sweep
@@ -143,7 +154,7 @@ def pregen(seed, side, radius):
     logfile.parent.mkdir(parents=True, exist_ok=True)
     log(f"starting server for {side} pregen (seed {seed}, r{radius}, center c({cx},{cz})); log: {logfile}")
     with open(logfile, "w") as lf:
-        proc = subprocess.Popen([GRADLEW, "runServer", *props], cwd=ROOT,
+        proc = subprocess.Popen([GRADLEW, SERVER_TASK, *props], cwd=ROOT,
                                 stdout=lf, stderr=subprocess.STDOUT)
         try:
             rcon = wait_for_rcon()
@@ -269,7 +280,7 @@ def capture(seed, side_db, out_dir_name, pack=None, first_settle=35, settle=12):
         log(f"client capture session (seed {seed}, db side {side_db} -> {out_dir_name}, attempt {attempt}); log: {logfile}")
         with open(logfile, "a") as lf:
             proc = subprocess.Popen(
-                [GRADLEW, "runClient",
+                [GRADLEW, CLIENT_TASK,
                  "-Dinstanthorizons.disable=true",  # irrelevant with distant gen off, but keeps sessions inert
                  "-Dinstanthorizons.autoScreenshot=" + str(first_settle),
                  "-Dinstanthorizons.autoScreenshotScript=" + str(vfile),

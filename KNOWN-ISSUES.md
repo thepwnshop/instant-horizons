@@ -51,3 +51,23 @@ polish queue before Stage 4 if trivially cheap.*
    specifically ours); shader fog naturally hides the farthest LOD rings; and
    this was a single automated screenshot session - the 2-hour stability
    profile (Stage 3.2) ran shaderless. Long shader sessions are untested.
+
+## Structures (statistical structures feature)
+
+9. **Structure layout is approximate by design.** Distant structures render as
+   statistical templates: the position, footprint, height and block palette
+   match the real structure, but the actual building layout does not (a
+   village is 6-12 generic plank boxes plus a path speckle, not the real
+   houses; a monument is a stepped prismarine mass, not the real monument).
+   The real structure replaces the template when you travel there and DH
+   refines the area.
+10. **Rare placement misses at biome edges.** The placement *position* math is
+    vanilla's own (exact), but the biome-eligibility gate uses our sampled
+    biome instead of real generation's check at the actual structure start, so
+    a placement right on a biome border can render where vanilla rejected it,
+    or be skipped where vanilla built it. Measured precision/recall against
+    per-version ground truth lives in `stage6-evidence/structures/`.
+11. **Surface-visible structures only.** Buried and underground structures
+    (strongholds, mineshafts, ancient cities, trail ruins, trial chambers),
+    igloos, shipwrecks and other small/underwater oddments are intentionally
+    not rendered - they are invisible or near-invisible at LOD distances.

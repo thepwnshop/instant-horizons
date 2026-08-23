@@ -22,7 +22,9 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
-JAVA = r"C:\Users\andre\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2\bin\java.exe"
+# override for versions needing another runtime (26.x needs Java 25: IH_TRUTH_JAVA=C:\Users\andre\tools\jdk\bin\java.exe)
+JAVA = os.environ.get("IH_TRUTH_JAVA",
+                      r"C:\Users\andre\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2\bin\java.exe")
 
 
 def log(msg):
@@ -81,9 +83,16 @@ motd=ih truth {ver}
                     raise TimeoutError("RCON never came up")
                 time.sleep(3)
         log("RCON up; starting forceload truth pregen")
+        # 26.x moved the vanilla server's overworld region files under
+        # world/dimensions/minecraft/overworld/; <=1.21.x keeps world/region
+        region = rig / "world" / "region"
+        region_v26 = rig / "world" / "dimensions" / "minecraft" / "overworld" / "region"
+        if region_v26.exists() and not region.exists():
+            region = region_v26
+        log(f"region dir: {region}")
         with open(rig / "pregen.log", "w") as pl:
             rc = subprocess.call([sys.executable, str(TOOLS / "vanilla_truth_pregen.py"),
-                                  str(radius), str(rig / "world" / "region"),
+                                  str(radius), str(region),
                                   str(rcon_port), "dhspike"],
                                  stdout=pl, stderr=subprocess.STDOUT)
         if rc != 0:
@@ -104,7 +113,7 @@ motd=ih truth {ver}
     out = rig / f"truth-r{radius}"
     with open(rig / "extract.log", "w") as el:
         rc = subprocess.call([sys.executable, str(TOOLS / "extract_truth_mca.py"),
-                              str(rig / "world" / "region"), str(radius), str(out)],
+                              str(region), str(radius), str(out)],
                              stdout=el, stderr=subprocess.STDOUT)
     if rc != 0:
         raise RuntimeError("extract_truth_mca failed; see extract.log")

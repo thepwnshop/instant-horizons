@@ -47,6 +47,16 @@ placed tree canopies so distant forests read as forests. The result is approxima
 column of stone/water/surface blocks with the right height, biome tint and texture - which is all
 an LOD needs at 1,000+ blocks.
 
+Major structures get the same treatment: villages, ocean monuments, desert pyramids, jungle
+temples, pillager outposts and woodland mansions appear on the horizon at their **seed-exact
+positions**. Vanilla decides where a structure goes with pure placement math (seed +
+structure-set salt), long before any chunk generates, so Instant Horizons queries the level's own
+structure placement calculators and renders each hit as a statistical template - a cluster of
+biome-appropriate boxes sized and colored like the real thing (plank houses and path speckle for
+a village, a stepped prismarine mass on the ocean floor for a monument, a sandstone pyramid, a
+lone watchtower, a dark-oak mansion). The position is real; the buildings are impressionistic
+stand-ins until you actually travel there and DH swaps in the real structure.
+
 The stride adapts to distance. Distant Horizons requests full-resolution sections everywhere, so
 Instant Horizons samples each section at a stride chosen from its distance to the nearest player
  -  4 blocks up close, out to 32 blocks in the far field - and upsamples to fill the section.
@@ -122,7 +132,8 @@ there is intentionally no config screen.**
 {
   "enabled": true,
   "maxGenerationDistanceChunks": 512,
-  "vegetation": true
+  "vegetation": true,
+  "structures": true
 }
 ```
 
@@ -131,6 +142,7 @@ there is intentionally no config screen.**
 | `enabled` | `true` | Master kill-switch. `false` = Instant Horizons never registers its generator; Distant Horizons behaves exactly as if the mod were not installed. |
 | `maxGenerationDistanceChunks` | `512` | How far out (chunks, Chebyshev distance from the nearest player - or world spawn when nobody is online) seed-derived terrain is claimed. Sections beyond the cap are submitted as empty air, so the horizon simply ends there. Note: DH marks those sections complete, so raising the cap later only affects areas DH has not already stored - delete the world's `DistantHorizons.sqlite` to fully regenerate. |
 | `vegetation` | `true` | Statistical distant-forest canopies. `false` = bare terrain (slightly cheaper to generate and a noticeably smaller LOD database; forests lose their texture at distance). |
+| `structures` | `true` | Distant structures (villages, ocean monuments, desert pyramids, jungle temples, pillager outposts, woodland mansions) at their seed-exact positions, rendered as statistical templates. `false` = terrain only. Honest caveat: the *position* is exact but the *appearance* is a template (right size, palette and height, not the real building layout) - the real structure appears when you visit and DH refines the area. |
 
 ## Compatibility
 

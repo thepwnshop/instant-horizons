@@ -44,6 +44,12 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = targetJavaVersion
 }
 
+// ship the license texts inside the release jar (LGPL-3.0 = LICENSE + the GPL text it supplements)
+tasks.named('jar') {
+    from('LICENSE') { rename { "${it}_${project.archives_base_name}" } }
+    from('COPYING.GPL') { rename { "${it}_${project.archives_base_name}" } }
+}
+
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {

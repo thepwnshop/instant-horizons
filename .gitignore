@@ -15,6 +15,7 @@ runClient/
 # Large verification intermediates (kept out of git; evidence summaries live in stage1-evidence/)
 tools/work/
 run-*.log
+/*.log
 
 # Stage 2 eval harness intermediates: cached DH sqlite DBs, world templates,
 # raw captures and server/client logs are bulky and reproducible; the sheets
@@ -23,6 +24,15 @@ stage2-evidence/db/
 stage2-evidence/worlds/
 stage2-evidence/captures/
 stage2-evidence/logs/
+
+# Stage 3 capture-session scratch (vantage files written by tools/capture_once.py)
+stage3-evidence/work/
+
+# Stage 4: raw GIF capture frames (mothership workspace) and the private launch
+# kit (announcement drafts, release jar copy, Drew's final-testing script).
+# The published assets curated from them live in docs/img/.
+stage4-gif/
+launch-package/
 
 # Python tool bytecode
 tools/__pycache__/

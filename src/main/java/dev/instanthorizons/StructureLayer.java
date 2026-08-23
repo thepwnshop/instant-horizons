@@ -226,7 +226,10 @@ public final class StructureLayer
 			{
 				for (int regionZ = Math.floorDiv(winMinZ, spacing); regionZ <= Math.floorDiv(winMaxZ, spacing); regionZ++)
 				{
-					ChunkPos candidate = set.placement().getPotentialStructureChunk(this.seed, regionX, regionZ);
+					// getPotentialStructureChunk takes CHUNK coords and derives
+					// the region itself; hand it the region's first chunk
+					ChunkPos candidate = set.placement().getPotentialStructureChunk(
+							this.seed, regionX * spacing, regionZ * spacing);
 					// ChunkPos.x/z drifted between families (26.x record accessors
 					// vs 1.2x.x fields); getMinBlockX/Z is stable on all of them
 					int chunkX = candidate.getMinBlockX() >> 4;
@@ -392,7 +395,11 @@ public final class StructureLayer
 				{
 					long hi = mix(h, i);
 					double angle = ((hi & 0xFFFF) / 65536.0) * (Math.PI * 2);
-					double dist = 10 + (((hi >>> 16) & 0xFFFF) / 65536.0) * 58;
+					// scatter kept inside ~52 blocks of the start: matches real
+					// village piece footprints (fringe houses past the real
+					// bbox read as detached buildings and scored as false
+					// positives in the first struct_compare pass)
+					double dist = 8 + (((hi >>> 16) & 0xFFFF) / 65536.0) * 44;
 					int houseX = centerX + (int) Math.round(Math.cos(angle) * dist);
 					int houseZ = centerZ + (int) Math.round(Math.sin(angle) * dist);
 					int size = 5 + (int) ((hi >>> 32) % 5);

@@ -145,14 +145,33 @@ Iteration trail (sheets in `sheets/`, close-ups in `closeups-iter06/`):
 Same box, same fresh-world procedure as the Stage 2 regression
 (`/dh pregen 0 0 512`, 16 DH worldgen threads).
 
-THROUGHPUT_PLACEHOLDER
+Back-to-back runs on the final build, same fresh-world procedure, only the
+`structures` config field differing:
+
+| Run | Wall clock | Busy thread-seconds | Density evals | Structures rendered |
+|---|---:|---:|---:|---|
+| structures: false | **245.1 s** | 998.7 | 46,814,184 | 0 |
+| structures: true | **250.1 s** | 1031.0 | 48,735,098 | 433 (239 villages, 95 monuments, 33 pyramids, 38 temples, 26 outposts, 2 mansions) |
+
+**Delta: +5.0 s wall = +2.0%** (busy +3.2%, density evals +4.1% - the extra
+evals are the per-candidate surface probes for placement centers and house
+snapping). Within the "no measurable regression" bar (<5%); the Stage 2-era
+reference on this box was 265.1 s, so both runs also land under the
+historical baseline. Terrain output is otherwise identical
+(sampledGridColumns/biomeSamples/treesPlaced match exactly across the pair).
 
 ## 4. All-version build + family drift smoke
 
 - `gradlew build`: all 11 targets green with the structures code.
 - r32 pregen smoke on 1.20.1 and 1.21.11 (oldest and newest families):
 
-SMOKE_PLACEHOLDER
+  1.20.1 (oldest family, Java 17) and 1.21.11 (newest family): structure
+  layer resolves all 6 tracked sets, r32 pregen 5 s wall, 0
+  ERROR/FATAL/Exception lines, both render 2 villages + 1 monument in the
+  probed area with byte-identical placement CSVs
+  (`Compare-Object`: IDENTICAL) - and those decisions also match the
+  1.21.1/26.2 r88 CSVs over the shared area. Placement is seed-stable across
+  every supported family, end to end, in our own output.
 
 ## Files
 

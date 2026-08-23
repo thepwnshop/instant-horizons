@@ -135,9 +135,14 @@ mansion). Igloos, shipwrecks and buried structures skipped by design. New
 `structures` config field (default true). The structure-placement API surface
 is byte-identical across all 7 version families (javap-verified); the only
 drift, ChunkPos record accessors on 26.x, is avoided via getMinBlockX().
-Verification (stage6-evidence/structures/): precision/recall vs r96 vanilla
-truth on 26.2 and 1.21.1, A/B sheets at the village/monument vantages, r512
-throughput unchanged, all-version build + 1.20.1/1.21.11 smokes green.
+Verification (stage6-evidence/structures/): vs r96 vanilla truth on BOTH
+26.2 and 1.21.1 (identical results): villages precision 0.91-0.93 / recall
+1.00 with 10/10 style matches, monuments 5/5 and outposts 2/2 perfect, zero
+false pyramids/temples/mansions; placement decisions bit-identical across
+26.2/1.21.1 and across the 1.20.1/1.21.11 smokes. A/B sheets at the
+village/monument vantages (village reads at 900 blocks); r512 throughput
++2.0% with structures on (245.1 -> 250.1 s, same box back-to-back);
+all-version build + 1.20.1/1.21.11 smokes green, 0 errors.
 
 Ordered by expected value, revisited against community reaction:
 1. **Server-side mode (v0.2)** — run as the DH server generator: kills pregen ceremony for operators; the ops-cost story from the research docs.

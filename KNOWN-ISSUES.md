@@ -65,8 +65,11 @@ polish queue before Stage 4 if trivially cheap.*
     vanilla's own (exact), but the biome-eligibility gate uses our sampled
     biome instead of real generation's check at the actual structure start, so
     a placement right on a biome border can render where vanilla rejected it,
-    or be skipped where vanilla built it. Measured precision/recall against
-    per-version ground truth lives in `stage6-evidence/structures/`.
+    or be skipped where vanilla built it. Measured against r96 per-version
+    ground truth (seed 8675309, 26.2 and 1.21.1): villages 0.91-0.93
+    precision / 1.00 recall (one border savanna village rendered that
+    vanilla declined), monuments and outposts 100%/100%, zero false
+    pyramids/temples/mansions. Full data in `stage6-evidence/structures/`.
 11. **Surface-visible structures only.** Buried and underground structures
     (strongholds, mineshafts, ancient cities, trail ruins, trial chambers),
     igloos, shipwrecks and other small/underwater oddments are intentionally

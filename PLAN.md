@@ -50,6 +50,8 @@
 
 **Gate G2 — the squint test:** at ≥1000 blocks, A/B sheets on 3 diverse seeds (mountain, forest, desert/mesa) are hard to tell apart at a glance. Drew judges. Fail → iterate 2.3/2.4 before any Stage 3 work.
 
+**G2 RESULT (2026-08-22): PASS** (judged by director per Drew's run-the-gamut instruction; flagged for Drew's final testing). All three seeds pass at ≥1000 blocks; night clean; BareBones resource-pack sheet proves pack color flow-through. Known 500-block tells → polish backlog: bright sand shoals/riverbanks, slightly saturated mesa banding, missing taiga berry/podzol speckle. Regressions: throughput +12.8% vs Stage 1 (same machine), accuracy median 1 / p90 2 / bias +0.02. Sheets: stage2-evidence/sheets/{s8675309-iter05, s121212121-iter03, s555444333-iter02}.png. Note: all Stage 2+ compute runs on MOTHERSHIP only (RTX 3070 handles client captures over SSH session) — HIVEMIND is off-limits per Drew.
+
 ---
 
 ## Stage 3 — Coexistence & correctness (~1-2 weeks)

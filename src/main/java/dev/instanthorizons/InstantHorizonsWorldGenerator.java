@@ -164,6 +164,12 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	private final DensityFunction finalDensity;
 	private final BiomeSource biomeSource;
 	private final Climate.Sampler climateSampler;
+	/**
+	 * Statistical structures (Stage 6): seed-exact placements from the level's
+	 * own structure-placement calculators, rendered as templates. Null when
+	 * disabled in config or unavailable (fail-soft).
+	 */
+	private final StructureLayer structureLayer;
 
 	private final int minY;          // inclusive lowest block Y (e.g. -64)
 	private final int maxY;          // inclusive highest block Y (e.g. 319)
@@ -222,6 +228,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		this.seaLevel = McCompat.seaLevel(serverLevel);
 		this.worldSeed = serverLevel.getSeed();
 		this.airTopRelativeY = this.levelWrapper.getMaxHeight() - this.levelWrapper.getMinHeight();
+		this.structureLayer = config.structures ? StructureLayer.create(serverLevel, LOGGER) : null;
 	}
 
 
@@ -361,6 +368,20 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 						blockMinX, blockMinZ, width, biomeGrid, bGridPoints, bStrideCols)
 				: null;
 
+		// ---- statistical structures (Stage 6): seed-exact placements queried
+		// from the level's own placement calculators; the query is a handful of
+		// pure math calls per section and only sections that actually contain a
+		// placement pay for template columns. Elements are height-snapped via
+		// estimateSurface directly (section-independent, so neighboring
+		// sections agree on every element).
+		StructureLayer.SectionOverlay structures = (this.structureLayer != null && columnBlockWidth <= TREE_CELL)
+				? this.structureLayer.overlayFor(blockMinX, blockMinZ, sectionBlockWidth,
+						(x, z) -> (int) Math.round(this.estimateSurface(x, z) + HEIGHT_BIAS),
+						(x, y, z) -> this.biomeSource.getNoiseBiome(
+								QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), this.climateSampler),
+						pal, this.seaLevel)
+				: null;
+
 		// ---- fill all width x width columns by bilinear interpolation ----
 		int seaRel = this.seaLevel - this.minY;               // first relative Y ABOVE the topmost water block
 		ArrayList<DhApiTerrainDataPoint> dataPoints = new ArrayList<>(8);
@@ -383,10 +404,13 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 
 				int wx = blockMinX + (x * columnBlockWidth);
 				int wz = blockMinZ + (z * columnBlockWidth);
-				Veg veg = (trees == null) ? null : trees.vegAt(wx, wz);
+				StructureLayer.ColumnStruct struct = (structures == null) ? null : structures.at(wx, wz);
+				// structure runs replace vegetation in their columns (a house
+				// footprint clears its trees, like real generation does)
+				Veg veg = (trees == null || (struct != null && struct.runs() != null)) ? null : trees.vegAt(wx, wz);
 
 				dataPoints.clear();
-				this.emitColumn(dataPoints, pal, biomeEntry, surfaceY, seaRel, slope, veg, wx, wz);
+				this.emitColumn(dataPoints, pal, biomeEntry, surfaceY, seaRel, slope, veg, struct, wx, wz);
 				dataSource.setApiDataPointColumn(x, z, dataPoints);
 			}
 		}
@@ -540,11 +564,12 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	 */
 	private void emitColumn(
 			ArrayList<DhApiTerrainDataPoint> out, BlockPalette pal, BiomeEntry biomeEntry,
-			int surfaceY, int seaRel, double slope, Veg veg, int wx, int wz)
+			int surfaceY, int seaRel, double slope, Veg veg, StructureLayer.ColumnStruct struct, int wx, int wz)
 	{
 		IDhApiBiomeWrapper biome = biomeEntry.wrapper();
 		BiomeProfile profile = biomeEntry.profile();
 		int surfaceRel = surfaceY - this.minY;
+		List<StructureLayer.Run> structRuns = (struct == null) ? null : struct.runs();
 
 		if (surfaceY < this.seaLevel)
 		{
@@ -560,6 +585,35 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, surfaceRel, pal.stone, biome));
 			}
 			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, floorLight, surfaceRel, surfaceRel + 1, pal.floor(profile.floor(), depth), biome));
+
+			// Stage 6: underwater structure mass (ocean monument) sits on the
+			// floor; water fills any gaps and continues above its top
+			if (structRuns != null)
+			{
+				int cursor = surfaceRel + 1;
+				for (StructureLayer.Run run : structRuns)
+				{
+					int topRel = Math.min(run.topY() - this.minY, seaRel);
+					if (topRel <= cursor) { continue; }
+					int bottomRel = run.bottomY() - this.minY;
+					if (run.toGround() || bottomRel < cursor) { bottomRel = cursor; }
+					if (bottomRel > cursor)
+					{
+						out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, cursor, bottomRel, pal.water, biome));
+					}
+					// same depth-based light falloff as the ocean floor
+					int light = Math.max(0, 15 - (seaRel - topRel));
+					out.add(DhApiTerrainDataPoint.create((byte) 0, 0, light, bottomRel, topRel, run.block(), biome));
+					cursor = topRel;
+				}
+				if (cursor < seaRel)
+				{
+					out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, cursor, seaRel, pal.water, biome));
+				}
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, seaRel, this.airTopRelativeY, pal.air, biome));
+				return;
+			}
+
 			// task 2.5: frozen biomes cap the sea with ice - but only where
 			// vanilla's own per-position freeze test agrees (frozen oceans use
 			// a temperature-modifier noise that leaves large swathes liquid;
@@ -621,9 +675,40 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		{
 			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, surfaceRel, pal.stone, biome));
 		}
+		// Stage 6: village path speckle replaces the cap block
+		if (struct != null && struct.capOverride() != null)
+		{
+			cap = struct.capOverride();
+		}
 		out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, surfaceRel, surfaceRel + 1, cap, biome));
 
 		int airBottom = surfaceRel + 1;
+
+		// Stage 6: structure template runs (houses, pyramids, towers...) sit on
+		// the cap; toGround runs stretch down to the local surface so elements
+		// snapped to their own center's height never float on uneven terrain
+		if (structRuns != null)
+		{
+			int cursor = airBottom;
+			for (StructureLayer.Run run : structRuns)
+			{
+				int topRel = Math.min(run.topY() - this.minY, this.airTopRelativeY);
+				if (topRel <= cursor) { continue; }
+				int bottomRel = run.bottomY() - this.minY;
+				if (run.toGround() || bottomRel < cursor) { bottomRel = cursor; }
+				if (bottomRel > cursor)
+				{
+					out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, cursor, bottomRel, pal.air, biome));
+				}
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, bottomRel, topRel, run.block(), biome));
+				cursor = topRel;
+			}
+			if (cursor < this.airTopRelativeY)
+			{
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, cursor, this.airTopRelativeY, pal.air, biome));
+			}
+			return;
+		}
 		if (profile.snowLayer() && !steep && pal.snowLayer != null)
 		{
 			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 15, airBottom, airBottom + 1, pal.snowLayer, biome));
@@ -943,6 +1028,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 				+ " treesPlaced [" + this.treeCount.get() + "]"
 				+ " busySeconds(sum over threads) [" + String.format("%.1f", this.busyNanos.get() / 1.0e9) + "]"
 				+ " sectionsBeyondDistanceCap [" + this.beyondCapCount.get() + "]"
-				+ " callsByStride " + this.callsByStride);
+				+ " callsByStride " + this.callsByStride
+				+ ((this.structureLayer == null) ? "" : " " + this.structureLayer.statsLine()));
 	}
 }

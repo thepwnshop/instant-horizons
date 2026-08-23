@@ -50,6 +50,18 @@ public final class BlockPalette
 	public final IDhApiBlockStateWrapper mud;
 	public final IDhApiBlockStateWrapper dirt;
 
+	// statistical-structure templates (Stage 6): biome wood palettes, village
+	// paths, prismarine monuments, cobblestone temples/outposts
+	public final IDhApiBlockStateWrapper oakPlanks;
+	public final IDhApiBlockStateWrapper sprucePlanks;
+	public final IDhApiBlockStateWrapper acaciaPlanks;
+	public final IDhApiBlockStateWrapper darkOakPlanks;
+	public final IDhApiBlockStateWrapper cobblestone;
+	public final IDhApiBlockStateWrapper mossyCobblestone;
+	public final IDhApiBlockStateWrapper prismarine;
+	public final IDhApiBlockStateWrapper prismarineBricks;
+	public final IDhApiBlockStateWrapper dirtPath;
+
 	/** default plains biome, used as the fallback when a biome wrapper fails to resolve */
 	public final IDhApiBiomeWrapper plainsBiome;
 
@@ -84,6 +96,16 @@ public final class BlockPalette
 		this.dirt = optional(levelWrapper, "minecraft:dirt", this.stone);
 		this.mud = optional(levelWrapper, "minecraft:mud", this.dirt);
 		this.plainsBiome = DhApi.Delayed.wrapperFactory.getBiomeWrapper("minecraft:plains", levelWrapper);
+
+		this.oakPlanks = optional(levelWrapper, "minecraft:oak_planks", this.stone);
+		this.sprucePlanks = optional(levelWrapper, "minecraft:spruce_planks", this.oakPlanks);
+		this.acaciaPlanks = optional(levelWrapper, "minecraft:acacia_planks", this.oakPlanks);
+		this.darkOakPlanks = optional(levelWrapper, "minecraft:dark_oak_planks", this.oakPlanks);
+		this.cobblestone = optional(levelWrapper, "minecraft:cobblestone", this.stone);
+		this.mossyCobblestone = optional(levelWrapper, "minecraft:mossy_cobblestone", this.cobblestone);
+		this.prismarine = optional(levelWrapper, "minecraft:prismarine", this.stone);
+		this.prismarineBricks = optional(levelWrapper, "minecraft:prismarine_bricks", this.prismarine);
+		this.dirtPath = optional(levelWrapper, "minecraft:dirt_path", this.dirt);
 
 		IDhApiBlockStateWrapper orangeTerracotta = optional(levelWrapper, "minecraft:orange_terracotta", this.terracotta);
 		this.terracottaStripes = new IDhApiBlockStateWrapper[]{

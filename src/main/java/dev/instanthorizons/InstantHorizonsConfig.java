@@ -58,6 +58,13 @@ public final class InstantHorizonsConfig
 	/** Statistical vegetation (distant forest canopies). {@code false} = bare terrain. */
 	public boolean vegetation = true;
 
+	/**
+	 * Distant structures (villages, ocean monuments, desert pyramids, jungle
+	 * temples, pillager outposts, woodland mansions) rendered as statistical
+	 * templates at their seed-exact positions. {@code false} = terrain only.
+	 */
+	public boolean structures = true;
+
 
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -107,6 +114,7 @@ public final class InstantHorizonsConfig
 	public String toString()
 	{
 		return "enabled [" + this.enabled + "] maxGenerationDistanceChunks ["
-				+ this.maxGenerationDistanceChunks + "] vegetation [" + this.vegetation + "]";
+				+ this.maxGenerationDistanceChunks + "] vegetation [" + this.vegetation
+				+ "] structures [" + this.structures + "]";
 	}
 }

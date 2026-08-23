@@ -1,0 +1,1153 @@
+{
+ "meta": {
+  "regionDir": "C:\\Users\\andre\\ih-struct-truth\\rig-262\\world\\dimensions\\minecraft\\overworld\\region",
+  "chunksScanned": 9409,
+  "chunksWithStarts": 86,
+  "skippedInvalid": 0,
+  "skippedNoBbox": 0,
+  "dataVersions": {
+   "4903": 9409
+  },
+  "bounds": {
+   "minChunkX": -48,
+   "minChunkZ": -48,
+   "maxChunkX": 48,
+   "maxChunkZ": 48
+  }
+ },
+ "counts": {
+  "minecraft:buried_treasure": 1,
+  "minecraft:mineshaft": 49,
+  "minecraft:monument": 2,
+  "minecraft:ocean_ruin_cold": 7,
+  "minecraft:ocean_ruin_warm": 2,
+  "minecraft:ruined_portal": 1,
+  "minecraft:ruined_portal_mountain": 2,
+  "minecraft:ruined_portal_ocean": 3,
+  "minecraft:shipwreck": 6,
+  "minecraft:trail_ruins": 1,
+  "minecraft:trial_chambers": 7,
+  "minecraft:village_plains": 4,
+  "minecraft:village_savanna": 1
+ },
+ "structures": [
+  {
+   "type": "minecraft:buried_treasure",
+   "chunkX": 11,
+   "chunkZ": 10,
+   "bbox": [
+    185,
+    61,
+    169,
+    185,
+    61,
+    169
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -46,
+   "chunkZ": 9,
+   "bbox": [
+    -787,
+    -61,
+    59,
+    -672,
+    -48,
+    192
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -42,
+   "chunkZ": 14,
+   "bbox": [
+    -737,
+    -9,
+    182,
+    -624,
+    4,
+    245
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -41,
+   "chunkZ": -42,
+   "bbox": [
+    -709,
+    9,
+    -740,
+    -572,
+    30,
+    -620
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -41,
+   "chunkZ": -12,
+   "bbox": [
+    -688,
+    29,
+    -259,
+    -601,
+    44,
+    -149
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -37,
+   "chunkZ": 5,
+   "bbox": [
+    -631,
+    -20,
+    69,
+    -557,
+    -2,
+    162
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -36,
+   "chunkZ": -33,
+   "bbox": [
+    -642,
+    -46,
+    -611,
+    -517,
+    -26,
+    -463
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -32,
+   "chunkZ": -35,
+   "bbox": [
+    -562,
+    -18,
+    -624,
+    -468,
+    -1,
+    -506
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -31,
+   "chunkZ": 33,
+   "bbox": [
+    -546,
+    -30,
+    431,
+    -410,
+    2,
+    602
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -28,
+   "chunkZ": -21,
+   "bbox": [
+    -502,
+    26,
+    -393,
+    -382,
+    46,
+    -243
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -27,
+   "chunkZ": -37,
+   "bbox": [
+    -477,
+    -47,
+    -670,
+    -371,
+    -24,
+    -529
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -26,
+   "chunkZ": -32,
+   "bbox": [
+    -483,
+    30,
+    -595,
+    -321,
+    51,
+    -418
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -26,
+   "chunkZ": 18,
+   "bbox": [
+    -414,
+    11,
+    285,
+    -349,
+    26,
+    343
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -23,
+   "chunkZ": 36,
+   "bbox": [
+    -442,
+    -59,
+    495,
+    -291,
+    -42,
+    635
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -22,
+   "chunkZ": -5,
+   "bbox": [
+    -412,
+    9,
+    -163,
+    -302,
+    22,
+    -57
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -19,
+   "chunkZ": -40,
+   "bbox": [
+    -375,
+    14,
+    -666,
+    -245,
+    33,
+    -558
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -18,
+   "chunkZ": -29,
+   "bbox": [
+    -345,
+    -18,
+    -546,
+    -243,
+    8,
+    -384
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -18,
+   "chunkZ": 11,
+   "bbox": [
+    -385,
+    -28,
+    89,
+    -230,
+    -3,
+    231
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -12,
+   "chunkZ": -42,
+   "bbox": [
+    -259,
+    -11,
+    -727,
+    -112,
+    6,
+    -579
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -11,
+   "chunkZ": -17,
+   "bbox": [
+    -240,
+    -45,
+    -355,
+    -101,
+    -31,
+    -189
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -8,
+   "chunkZ": -26,
+   "bbox": [
+    -174,
+    -48,
+    -462,
+    -48,
+    -26,
+    -356
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -7,
+   "chunkZ": 45,
+   "bbox": [
+    -190,
+    -24,
+    642,
+    -45,
+    6,
+    802
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -6,
+   "chunkZ": 17,
+   "bbox": [
+    -160,
+    -5,
+    202,
+    -25,
+    17,
+    326
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -3,
+   "chunkZ": -11,
+   "bbox": [
+    -94,
+    -12,
+    -250,
+    20,
+    11,
+    -116
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -3,
+   "chunkZ": 27,
+   "bbox": [
+    -107,
+    -24,
+    343,
+    26,
+    -8,
+    492
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -2,
+   "chunkZ": 25,
+   "bbox": [
+    -90,
+    -29,
+    357,
+    48,
+    -3,
+    496
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": -1,
+   "chunkZ": 4,
+   "bbox": [
+    -97,
+    -56,
+    -29,
+    74,
+    -33,
+    148
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 0,
+   "chunkZ": 29,
+   "bbox": [
+    -53,
+    -57,
+    403,
+    72,
+    -41,
+    551
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 3,
+   "chunkZ": -11,
+   "bbox": [
+    11,
+    -4,
+    -248,
+    92,
+    8,
+    -91
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 3,
+   "chunkZ": 27,
+   "bbox": [
+    -15,
+    -33,
+    370,
+    137,
+    -7,
+    501
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 6,
+   "chunkZ": -17,
+   "bbox": [
+    59,
+    -38,
+    -366,
+    166,
+    -6,
+    -179
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 11,
+   "chunkZ": 17,
+   "bbox": [
+    126,
+    -41,
+    186,
+    249,
+    -18,
+    354
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 12,
+   "chunkZ": 42,
+   "bbox": [
+    147,
+    -34,
+    620,
+    238,
+    -18,
+    765
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 16,
+   "chunkZ": -42,
+   "bbox": [
+    179,
+    -14,
+    -764,
+    337,
+    7,
+    -598
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 18,
+   "chunkZ": 11,
+   "bbox": [
+    216,
+    -49,
+    115,
+    380,
+    -25,
+    270
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 19,
+   "chunkZ": -10,
+   "bbox": [
+    228,
+    -3,
+    -220,
+    371,
+    15,
+    -62
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 23,
+   "chunkZ": 36,
+   "bbox": [
+    306,
+    -22,
+    501,
+    422,
+    5,
+    625
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 26,
+   "chunkZ": 18,
+   "bbox": [
+    338,
+    -21,
+    199,
+    515,
+    -2,
+    374
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 27,
+   "chunkZ": -37,
+   "bbox": [
+    383,
+    -21,
+    -671,
+    515,
+    2,
+    -492
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 36,
+   "chunkZ": -33,
+   "bbox": [
+    519,
+    -27,
+    -610,
+    631,
+    -1,
+    -437
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 37,
+   "chunkZ": 5,
+   "bbox": [
+    532,
+    2,
+    1,
+    660,
+    21,
+    140
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 38,
+   "chunkZ": -3,
+   "bbox": [
+    530,
+    -30,
+    -127,
+    675,
+    -8,
+    35
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 38,
+   "chunkZ": 13,
+   "bbox": [
+    544,
+    -59,
+    143,
+    693,
+    -26,
+    289
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 39,
+   "chunkZ": 20,
+   "bbox": [
+    573,
+    -40,
+    242,
+    722,
+    -14,
+    397
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 40,
+   "chunkZ": 31,
+   "bbox": [
+    553,
+    -9,
+    430,
+    714,
+    22,
+    574
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 41,
+   "chunkZ": -42,
+   "bbox": [
+    585,
+    -38,
+    -722,
+    713,
+    -12,
+    -587
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 41,
+   "chunkZ": 12,
+   "bbox": [
+    593,
+    -39,
+    126,
+    734,
+    -19,
+    277
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 43,
+   "chunkZ": -19,
+   "bbox": [
+    607,
+    10,
+    -392,
+    776,
+    39,
+    -236
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 46,
+   "chunkZ": -9,
+   "bbox": [
+    676,
+    -5,
+    -198,
+    790,
+    17,
+    -72
+   ]
+  },
+  {
+   "type": "minecraft:mineshaft",
+   "chunkX": 48,
+   "chunkZ": -28,
+   "bbox": [
+    720,
+    12,
+    -531,
+    842,
+    33,
+    -374
+   ]
+  },
+  {
+   "type": "minecraft:monument",
+   "chunkX": 34,
+   "chunkZ": 11,
+   "bbox": [
+    515,
+    39,
+    147,
+    572,
+    61,
+    204
+   ]
+  },
+  {
+   "type": "minecraft:monument",
+   "chunkX": 47,
+   "chunkZ": 47,
+   "bbox": [
+    723,
+    39,
+    723,
+    780,
+    61,
+    780
+   ]
+  },
+  {
+   "type": "minecraft:ocean_ruin_cold",
+   "chunkX": 24,
+   "chunkZ": 24,
+   "bbox": [
+    384,
+    49,
+    379,
+    390,
+    55,
+    384
+   ]
+  },
+  {
+   "type": "minecraft:ocean_ruin_cold",
+   "chunkX": 24,
+   "chunkZ": 46,
+   "bbox": [
+    354,
+    47,
+    706,
+    396,
+    86,
+    743
+   ]
+  },
+  {
+   "type": "minecraft:ocean_ruin_cold",
+   "chunkX": 28,
+   "chunkZ": -10,
+   "bbox": [
+    443,
+    49,
+    -166,
+    448,
+    55,
+    -160
+   ]
+  },
+  {
+   "type": "minecraft:ocean_ruin_cold",
+   "chunkX": 29,
+   "chunkZ": 1,
+   "bbox": [
+    464,
+    48,
+    16,
+    469,
+    56,
+    22
+   ]
+  },
+  {
+   "type": "minecraft:ocean_ruin_cold",
+   "chunkX": 41,
+   "chunkZ": 44,
+   "bbox": [
+    636,
+    35,
+    673,
+    680,
+    54,
+    713
+   ]
+  },
+  {
+   "type": "minecraft:ocean_ruin_cold",
+   "chunkX": 42,
+   "chunkZ": 25,
+   "bbox": [
+    672,
+    38,
+    400,
+    677,
+    44,
+    406
+   ]
+  },
+  {
+   "type": "minecraft:ocean_ruin_cold",
+   "chunkX": 48,
+   "chunkZ": 4,
+   "bbox": [
+    754,
+    48,
+    33,
+    792,
+    63,
+    66
+   ]
+  },
+  {
+   "type": "minecraft:ocean_ruin_warm",
+   "chunkX": 2,
+   "chunkZ": -34,
+   "bbox": [
+    11,
+    34,
+    -576,
+    55,
+    61,
+    -535
+   ]
+  },
+  {
+   "type": "minecraft:ocean_ruin_warm",
+   "chunkX": 5,
+   "chunkZ": -20,
+   "bbox": [
+    60,
+    47,
+    -348,
+    106,
+    62,
+    -307
+   ]
+  },
+  {
+   "type": "minecraft:ruined_portal",
+   "chunkX": -31,
+   "chunkZ": -33,
+   "bbox": [
+    -495,
+    70,
+    -533,
+    -490,
+    79,
+    -528
+   ]
+  },
+  {
+   "type": "minecraft:ruined_portal_mountain",
+   "chunkX": -26,
+   "chunkZ": 23,
+   "bbox": [
+    -408,
+    125,
+    368,
+    -400,
+    131,
+    376
+   ]
+  },
+  {
+   "type": "minecraft:ruined_portal_mountain",
+   "chunkX": -19,
+   "chunkZ": 48,
+   "bbox": [
+    -311,
+    107,
+    768,
+    -304,
+    115,
+    776
+   ]
+  },
+  {
+   "type": "minecraft:ruined_portal_ocean",
+   "chunkX": 9,
+   "chunkZ": -34,
+   "bbox": [
+    147,
+    52,
+    -547,
+    155,
+    60,
+    -534
+   ]
+  },
+  {
+   "type": "minecraft:ruined_portal_ocean",
+   "chunkX": 15,
+   "chunkZ": 15,
+   "bbox": [
+    240,
+    54,
+    240,
+    247,
+    62,
+    248
+   ]
+  },
+  {
+   "type": "minecraft:ruined_portal_ocean",
+   "chunkX": 43,
+   "chunkZ": 44,
+   "bbox": [
+    679,
+    34,
+    704,
+    688,
+    41,
+    712
+   ]
+  },
+  {
+   "type": "minecraft:shipwreck",
+   "chunkX": 5,
+   "chunkZ": -33,
+   "bbox": [
+    72,
+    50,
+    -517,
+    99,
+    58,
+    -509
+   ]
+  },
+  {
+   "type": "minecraft:shipwreck",
+   "chunkX": 17,
+   "chunkZ": -15,
+   "bbox": [
+    264,
+    38,
+    -229,
+    291,
+    46,
+    -221
+   ]
+  },
+  {
+   "type": "minecraft:shipwreck",
+   "chunkX": 19,
+   "chunkZ": 10,
+   "bbox": [
+    293,
+    47,
+    171,
+    309,
+    55,
+    179
+   ]
+  },
+  {
+   "type": "minecraft:shipwreck",
+   "chunkX": 24,
+   "chunkZ": 12,
+   "bbox": [
+    382,
+    39,
+    203,
+    403,
+    47,
+    211
+   ]
+  },
+  {
+   "type": "minecraft:shipwreck",
+   "chunkX": 36,
+   "chunkZ": 33,
+   "bbox": [
+    565,
+    46,
+    539,
+    586,
+    54,
+    547
+   ]
+  },
+  {
+   "type": "minecraft:shipwreck",
+   "chunkX": 41,
+   "chunkZ": -22,
+   "bbox": [
+    656,
+    53,
+    -345,
+    664,
+    61,
+    -322
+   ]
+  },
+  {
+   "type": "minecraft:trail_ruins",
+   "chunkX": 7,
+   "chunkZ": 20,
+   "bbox": [
+    102,
+    45,
+    308,
+    151,
+    67,
+    331
+   ]
+  },
+  {
+   "type": "minecraft:trial_chambers",
+   "chunkX": -31,
+   "chunkZ": -24,
+   "bbox": [
+    -511,
+    -46,
+    -456,
+    -415,
+    9,
+    -332
+   ]
+  },
+  {
+   "type": "minecraft:trial_chambers",
+   "chunkX": -26,
+   "chunkZ": 39,
+   "bbox": [
+    -463,
+    -28,
+    613,
+    -358,
+    22,
+    705
+   ]
+  },
+  {
+   "type": "minecraft:trial_chambers",
+   "chunkX": -25,
+   "chunkZ": 3,
+   "bbox": [
+    -420,
+    -47,
+    -29,
+    -319,
+    1,
+    95
+   ]
+  },
+  {
+   "type": "minecraft:trial_chambers",
+   "chunkX": 6,
+   "chunkZ": 36,
+   "bbox": [
+    39,
+    -48,
+    548,
+    148,
+    2,
+    639
+   ]
+  },
+  {
+   "type": "minecraft:trial_chambers",
+   "chunkX": 12,
+   "chunkZ": 11,
+   "bbox": [
+    181,
+    -30,
+    120,
+    272,
+    29,
+    223
+   ]
+  },
+  {
+   "type": "minecraft:trial_chambers",
+   "chunkX": 16,
+   "chunkZ": -20,
+   "bbox": [
+    176,
+    -32,
+    -368,
+    267,
+    30,
+    -268
+   ]
+  },
+  {
+   "type": "minecraft:trial_chambers",
+   "chunkX": 48,
+   "chunkZ": 9,
+   "bbox": [
+    721,
+    -52,
+    133,
+    845,
+    8,
+    225
+   ]
+  },
+  {
+   "type": "minecraft:village_plains",
+   "chunkX": -46,
+   "chunkZ": 11,
+   "bbox": [
+    -801,
+    62,
+    101,
+    -689,
+    114,
+    248
+   ]
+  },
+  {
+   "type": "minecraft:village_plains",
+   "chunkX": -21,
+   "chunkZ": 48,
+   "bbox": [
+    -412,
+    82,
+    701,
+    -284,
+    141,
+    839
+   ]
+  },
+  {
+   "type": "minecraft:village_plains",
+   "chunkX": -19,
+   "chunkZ": -20,
+   "bbox": [
+    -373,
+    63,
+    -364,
+    -270,
+    83,
+    -274
+   ]
+  },
+  {
+   "type": "minecraft:village_plains",
+   "chunkX": -17,
+   "chunkZ": 22,
+   "bbox": [
+    -320,
+    62,
+    279,
+    -216,
+    92,
+    420
+   ]
+  },
+  {
+   "type": "minecraft:village_savanna",
+   "chunkX": -12,
+   "chunkZ": -44,
+   "bbox": [
+    -277,
+    62,
+    -762,
+    -125,
+    86,
+    -624
+   ]
+  }
+ ]
+}

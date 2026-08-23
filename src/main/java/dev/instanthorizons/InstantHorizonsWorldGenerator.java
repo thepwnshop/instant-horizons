@@ -198,6 +198,8 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	// lazily created on the first generateLod call (wrapperFactory is a
 	// DhApi.Delayed member; generation always runs after DH init)
 	private volatile BlockPalette palette;
+	/** badlands stripe color per level-relative Y (aligned across columns like vanilla's bands) */
+	private volatile IDhApiBlockStateWrapper[] stripeByRelY;
 
 
 
@@ -543,16 +545,39 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		boolean steep = slope > STEEP_SLOPE;
 		IDhApiBlockStateWrapper cap = (steep && capBecomesStoneWhenSteep(profile.cap()))
 				? pal.stone : pal.cap(profile.cap());
-		IDhApiBlockStateWrapper band = pal.band(profile.band());
 
 		int bandBottom = Math.max(0, surfaceRel - BAND_DEPTH);
-		if (band != null && bandBottom < surfaceRel)
+		if (profile.band() == BiomeProfile.Band.TERRACOTTA && bandBottom < surfaceRel)
+		{
+			// badlands: banded terracotta walls + striped surface (flat
+			// single-color orange read wrong in the s121212121 iter01 sheet);
+			// stripes are keyed to absolute Y so they align across columns
+			IDhApiBlockStateWrapper[] stripes = this.stripeByRelY;
+			if (bandBottom > 0)
+			{
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, bandBottom, pal.stone, biome));
+			}
+			int start = bandBottom;
+			while (start < surfaceRel)
+			{
+				IDhApiBlockStateWrapper stripe = stripes[start];
+				int end = start + 1;
+				while (end < surfaceRel && stripes[end] == stripe) { end++; }
+				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, start, end, stripe, biome));
+				start = end;
+			}
+			// vanilla badlands: red sand floors the low ground, banded
+			// terracotta everywhere above
+			cap = (profile.cap() == BiomeProfile.Cap.RED_SAND && surfaceY < 76)
+					? pal.redSand : stripes[Math.min(surfaceRel, stripes.length - 1)];
+		}
+		else if (profile.band() == BiomeProfile.Band.SANDSTONE && bandBottom < surfaceRel)
 		{
 			if (bandBottom > 0)
 			{
 				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, bandBottom, pal.stone, biome));
 			}
-			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, bandBottom, surfaceRel, band, biome));
+			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, bandBottom, surfaceRel, pal.sandstone, biome));
 		}
 		else if (surfaceRel > 0)
 		{
@@ -718,6 +743,33 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		return cells;
 	}
 
+	/**
+	 * Badlands stripe color for every level-relative Y: layers 1-3 blocks
+	 * thick, weighted like vanilla's bands (orange dominant; terracotta,
+	 * brown, white, red, yellow accents), deterministic per world seed.
+	 */
+	private IDhApiBlockStateWrapper[] buildTerracottaStripes(BlockPalette pal)
+	{
+		int n = (this.maxY - this.minY) + 2;
+		IDhApiBlockStateWrapper[] stripes = new IDhApiBlockStateWrapper[n];
+		int rel = 0;
+		for (int layer = 0; rel < n; layer++)
+		{
+			long h = cellHash(this.worldSeed, 0xBAD1A9D5, layer);
+			int roll = (int) ((h >>> 8) % 100);
+			IDhApiBlockStateWrapper color =
+					roll < 55 ? pal.terracottaStripes[0]   // orange
+					: roll < 75 ? pal.terracottaStripes[5] // plain terracotta
+					: roll < 85 ? pal.terracottaStripes[2] // brown
+					: roll < 92 ? pal.terracottaStripes[1] // white
+					: roll < 97 ? pal.terracottaStripes[3] // red
+					: pal.terracottaStripes[4];            // yellow
+			int thickness = 1 + (int) (h % 3);
+			for (int k = 0; k < thickness && rel < n; k++) { stripes[rel++] = color; }
+		}
+		return stripes;
+	}
+
 	/** splitmix64-style position hash; stable for a given world seed */
 	private static long cellHash(long seed, int cellX, int cellZ)
 	{
@@ -806,7 +858,9 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 			{
 				try
 				{
-					this.palette = new BlockPalette(this.levelWrapper);
+					BlockPalette newPalette = new BlockPalette(this.levelWrapper);
+					this.stripeByRelY = this.buildTerracottaStripes(newPalette);
+					this.palette = newPalette;
 					LOGGER.info("[IH] resolved block palette via DhApi.Delayed.wrapperFactory");
 				}
 				catch (IOException e)

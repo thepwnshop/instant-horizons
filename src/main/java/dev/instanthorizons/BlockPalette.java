@@ -53,6 +53,14 @@ public final class BlockPalette
 	/** default plains biome, used as the fallback when a biome wrapper fails to resolve */
 	public final IDhApiBiomeWrapper plainsBiome;
 
+	/**
+	 * Badlands stripe palette (task 2.3 polish, iter02 of seed 121212121:
+	 * a single-color band rendered as flat orange, real badlands are banded).
+	 * Weighted roughly like vanilla's surface bands: orange dominant, with
+	 * terracotta/brown/white/red/yellow accent layers.
+	 */
+	public final IDhApiBlockStateWrapper[] terracottaStripes;
+
 	private final EnumMap<BiomeProfile.TreeType, IDhApiBlockStateWrapper> leavesByTree = new EnumMap<>(BiomeProfile.TreeType.class);
 	private final EnumMap<BiomeProfile.TreeType, IDhApiBlockStateWrapper> logByTree = new EnumMap<>(BiomeProfile.TreeType.class);
 
@@ -76,6 +84,16 @@ public final class BlockPalette
 		this.dirt = optional(levelWrapper, "minecraft:dirt", this.stone);
 		this.mud = optional(levelWrapper, "minecraft:mud", this.dirt);
 		this.plainsBiome = DhApi.Delayed.wrapperFactory.getBiomeWrapper("minecraft:plains", levelWrapper);
+
+		IDhApiBlockStateWrapper orangeTerracotta = optional(levelWrapper, "minecraft:orange_terracotta", this.terracotta);
+		this.terracottaStripes = new IDhApiBlockStateWrapper[]{
+				orangeTerracotta,
+				optional(levelWrapper, "minecraft:white_terracotta", this.terracotta),
+				optional(levelWrapper, "minecraft:brown_terracotta", this.terracotta),
+				optional(levelWrapper, "minecraft:red_terracotta", this.terracotta),
+				optional(levelWrapper, "minecraft:yellow_terracotta", orangeTerracotta),
+				this.terracotta,
+		};
 
 		String[][] treeBlocks = {
 				{"OAK", "minecraft:oak_leaves", "minecraft:oak_log"},

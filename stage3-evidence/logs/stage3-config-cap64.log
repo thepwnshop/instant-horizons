@@ -1,0 +1,333 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.16.3
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :generateLog4jConfig UP-TO-DATE
+> Task :generateDLIConfig UP-TO-DATE
+> Task :configureLaunch UP-TO-DATE
+> Task :prepareServerRun
+
+> Task :runServer
+[21:41:59] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.2 with Fabric Loader 0.19.3
+[21:41:59] [main/INFO] (FabricLoader/Mappings) Mappings not present!
+[21:41:59] [main/INFO] (FabricLoader) Loading 43 mods:
+	- distanthorizons 3.2.0-b
+	   |-- fabric-api 0.149.0+26.2
+	   |    |-- fabric-api-base 2.0.3+ece0632325
+	   |    |-- fabric-api-lookup-api-v1 2.0.14+11e1c9a325
+	   |    |-- fabric-biome-api-v1 18.0.4+35c80edc25
+	   |    |-- fabric-block-api-v1 3.0.2+ec56b60125
+	   |    |-- fabric-block-getter-api-v2 2.0.6+ec56b60125
+	   |    |-- fabric-command-api-v2 3.0.7+06488ac125
+	   |    |-- fabric-content-registries-v0 11.1.1+4c47a1cb25
+	   |    |-- fabric-convention-tags-v2 4.6.0+1c8adc7f25
+	   |    |-- fabric-crash-report-info-v1 1.0.4+086d547a25
+	   |    |-- fabric-creative-tab-api-v1 5.0.12+d871b99e25
+	   |    |-- fabric-data-attachment-api-v1 2.2.12+efcef49d25
+	   |    |-- fabric-data-generation-api-v1 25.3.0+d8981f5825
+	   |    |-- fabric-debug-api-v1 1.0.1+c792624d25
+	   |    |-- fabric-dimensions-v1 5.1.6+9cbf5da525
+	   |    |-- fabric-entity-events-v1 5.0.4+06488ac125
+	   |    |-- fabric-events-interaction-v0 5.2.2+efcef49d25
+	   |    |-- fabric-game-rule-api-v1 4.0.7+46a6d00c25
+	   |    |-- fabric-item-api-v1 14.1.4+0ecb053f25
+	   |    |-- fabric-key-mapping-api-v1 2.0.4+e2bdee7825
+	   |    |-- fabric-lifecycle-events-v1 4.1.0+9d6daa9725
+	   |    |-- fabric-loot-api-v3 3.0.15+06488ac125
+	   |    |-- fabric-menu-api-v1 2.0.14+086d547a25
+	   |    |-- fabric-message-api-v1 7.0.6+086d547a25
+	   |    |-- fabric-networking-api-v1 6.3.2+72073ef025
+	   |    |-- fabric-object-builder-api-v1 24.0.3+46a6d00c25
+	   |    |-- fabric-particles-v1 5.0.16+b61fef4325
+	   |    |-- fabric-permission-api-v1 1.0.0+5f4a394125
+	   |    |-- fabric-recipe-api-v1 9.0.17+11e1c9a325
+	   |    |-- fabric-registry-sync-v0 7.0.14+b61fef4325
+	   |    |-- fabric-rendering-fluids-v1 6.0.3+06488ac125
+	   |    |-- fabric-rendering-v1 25.1.2+46a6d00c25
+	   |    |-- fabric-resource-conditions-api-v1 6.0.6+06488ac125
+	   |    |-- fabric-resource-loader-v0 3.3.18+4fc5413f25
+	   |    |-- fabric-resource-loader-v1 2.0.11+d3d8447225
+	   |    |-- fabric-screen-api-v1 5.0.2+086d547a25
+	   |    |-- fabric-serialization-api-v1 2.0.3+11a26f3125
+	   |    |-- fabric-sound-api-v1 2.0.4+11a26f3125
+	   |    |-- fabric-tag-api-v1 2.1.0+d8981f5825
+	   |    |-- fabric-transfer-api-v1 8.0.8+39b5a39225
+	   |    \-- fabric-transitive-access-wideners-v1 8.1.1+46a6d00c25
+	   |-- fabric-api-base 2.0.3+ece0632325
+	   |-- fabric-api-lookup-api-v1 2.0.14+11e1c9a325
+	   |-- fabric-biome-api-v1 18.0.4+35c80edc25
+	   |-- fabric-block-api-v1 3.0.2+ec56b60125
+	   |-- fabric-block-getter-api-v2 2.0.6+ec56b60125
+	   |-- fabric-client-gametest-api-v1 5.0.18+991fd34125
+	   |-- fabric-command-api-v2 3.0.7+06488ac125
+	   |-- fabric-content-registries-v0 11.1.1+4c47a1cb25
+	   |-- fabric-convention-tags-v2 4.6.0+1c8adc7f25
+	   |-- fabric-crash-report-info-v1 1.0.4+086d547a25
+	   |-- fabric-creative-tab-api-v1 5.0.12+d871b99e25
+	   |-- fabric-data-attachment-api-v1 2.2.12+efcef49d25
+	   |-- fabric-data-generation-api-v1 25.3.0+d8981f5825
+	   |-- fabric-debug-api-v1 1.0.1+c792624d25
+	   |-- fabric-dimensions-v1 5.1.6+9cbf5da525
+	   |-- fabric-entity-events-v1 5.0.4+06488ac125
+	   |-- fabric-events-interaction-v0 5.2.2+efcef49d25
+	   |-- fabric-game-rule-api-v1 4.0.7+46a6d00c25
+	   |-- fabric-item-api-v1 14.1.4+0ecb053f25
+	   |-- fabric-key-mapping-api-v1 2.0.4+e2bdee7825
+	   |-- fabric-lifecycle-events-v1 4.1.0+9d6daa9725
+	   |-- fabric-loot-api-v3 3.0.15+06488ac125
+	   |-- fabric-menu-api-v1 2.0.14+086d547a25
+	   |-- fabric-message-api-v1 7.0.6+086d547a25
+	   |-- fabric-networking-api-v1 6.3.2+72073ef025
+	   |-- fabric-object-builder-api-v1 24.0.3+46a6d00c25
+	   |-- fabric-particles-v1 5.0.16+b61fef4325
+	   |-- fabric-permission-api-v1 1.0.0+5f4a394125
+	   |-- fabric-recipe-api-v1 9.0.17+11e1c9a325
+	   |-- fabric-registry-sync-v0 7.0.14+b61fef4325
+	   |-- fabric-rendering-fluids-v1 6.0.3+06488ac125
+	   |-- fabric-rendering-v1 25.1.2+46a6d00c25
+	   |-- fabric-resource-conditions-api-v1 6.0.6+06488ac125
+	   |-- fabric-resource-loader-v0 3.3.18+4fc5413f25
+	   |-- fabric-resource-loader-v1 2.0.11+d3d8447225
+	   |-- fabric-screen-api-v1 5.0.2+086d547a25
+	   |-- fabric-serialization-api-v1 2.0.3+11a26f3125
+	   |-- fabric-sound-api-v1 2.0.4+11a26f3125
+	   |-- fabric-tag-api-v1 2.1.0+d8981f5825
+	   |-- fabric-transfer-api-v1 8.0.8+39b5a39225
+	   \-- fabric-transitive-access-wideners-v1 8.1.1+46a6d00c25
+	- fabricloader 0.19.3
+	- instant_horizons 0.1.0
+	- java 25
+	- minecraft 26.2
+	- mixinextras 0.5.4
+[21:41:59] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/C:/Users/andre/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.3+mixin.0.8.7/41c4a3984a80f4679e759fb9f495587acc5cdac7/sponge-mixin-0.17.3+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[21:41:59] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_25
+[21:42:00] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.4).
+[21:42:05] [main/INFO] (instant-horizons) [IH] initializing (DH API 7.0.1, DH mod 3.2.0-b)
+[21:42:05] [main/INFO] (AbstractModInitializer) Initializing Distant Horizons server, firing DhApiBeforeDhInitEvent event...
+[21:42:05] [main/INFO] (Initializer) Running library validation...
+[21:42:05] [main/INFO] (AbstractModInitializer) Distant Horizons, Version: 3.2.0-b
+[21:42:05] [main/INFO] (FabricServerProxy) Registering Fabric Server Events
+[21:42:05] [main/INFO] (AbstractModInitializer) Skipping mod compatibility accessor for: [starlight]
+[21:42:05] [main/INFO] (AbstractModInitializer) Skipping mod compatibility accessor for: [optifine]
+[21:42:05] [main/INFO] (AbstractModInitializer) Skipping mod compatibility accessor for: [bclib]
+[21:42:05] [main/INFO] (AbstractModInitializer) Skipping mod compatibility accessor for: [c2me]
+[21:42:05] [main/INFO] (AbstractModInitializer) Skipping mod compatibility accessor for: [imm_ptl_core]
+[21:42:05] [main/INFO] (AbstractModInitializer) Skipping mod compatibility accessor for: [iris]
+[21:42:05] [main/INFO] (AbstractModInitializer) Distant Horizons server Initialized, adding event subscribers...
+[21:42:06] [main/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[21:42:06] [Worker-Main-42/INFO] (Minecraft) No existing world data, creating new world
+[21:42:07] [main/INFO] (Minecraft) Loaded 1585 recipes
+[21:42:07] [main/INFO] (Minecraft) Loaded 1688 advancements
+[21:42:07] [main/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 66 new biomes in 1.440 ms
+[21:42:07] [Server thread/INFO] (ConfigHandler) Initialising config for [DistantHorizons]
+[21:42:07] [Server thread/INFO] (ConfigHandler) [DistantHorizons] Config initialised
+[21:42:07] [Server thread/INFO] (IgnoredDimensionCsvHandler) Dimension ignoring disabled, DH will render all dimensions.
+[21:42:07] [Server thread/INFO] (DhLogger) Applying config to loggers
+[21:42:07] [Server thread/INFO] (Initializer) Garbage collectors: [G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+[21:42:07] [Server thread/WARN] (Initializer) Distant Horizons: G1 Garbage collector detected.
+This can cause FPS stuttering. 
+It's recommended to use a concurrent garbage collector 
+like ZGC (Java 21+) or Shenandoah (Java 8 through 17) 
+for a smoother experience. 
+This warning can be disabled in the DH config.
+[21:42:07] [Server thread/INFO] (Initializer) Explicit Garbage Collection: [Enabled]
+[21:42:07] [Server thread/INFO] (AbstractModInitializer) Running Delayed setup...
+[21:42:07] [Server thread/INFO] (AbstractModInitializer) Delayed setup complete, firing DhApiAfterDhInitEvent event...
+[21:42:07] [Server thread/INFO] (SelfUpdater) Checking for Distant Horizons [STABLE] update for MC [26.2]...
+[21:42:07] [Server thread/INFO] (SelfUpdater) Distant Horizons already up to date.
+[21:42:07] [Server thread/INFO] (AbstractModInitializer) Distant Horizons server Initialized at 
+[21:42:07] [Server thread/INFO] (AbstractDhWorld) Started [DhServerWorld] of type [SERVER_ONLY].
+[21:42:07] [Server thread/INFO] (Minecraft) Starting minecraft server version 26.2
+[21:42:07] [Server thread/INFO] (Minecraft) Loading properties
+[21:42:07] [Server thread/INFO] (Minecraft) Default game type: SURVIVAL
+[21:42:07] [Server thread/INFO] (Minecraft) Generating keypair
+[21:42:07] [Server thread/INFO] (Minecraft) Starting Minecraft server on *:25899
+[21:42:07] [Server thread/WARN] (Minecraft) **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[21:42:07] [Server thread/WARN] (Minecraft) The server will make no attempt to authenticate usernames. Beware.
+[21:42:07] [Server thread/WARN] (Minecraft) While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[21:42:07] [Server thread/WARN] (Minecraft) To change this, set "online-mode" to "true" in the server.properties file.
+[21:42:07] [Server thread/INFO] (Minecraft) Preparing level "world"
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:08] [Server thread/INFO] (AbstractDhServerLevel) Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:overworld}] at [[LocalSaveStructure@(.\world\dimensions\minecraft\overworld\data)]].
+[21:42:08] [DH-Full Data Migration Thread[0]/INFO] (DataMigratorV1) No migration necessary.
+[21:42:08] [Server thread/INFO] (instant-horizons) [IH] registered world generator override for level [minecraft:overworld] (seed [8675309], seaLevel [63], y [-64..319], spawn [0,0], config enabled [true] maxGenerationDistanceChunks [64] vegetation [true])
+[21:42:08] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[21:42:08] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO] (WorldGenerationQueue) Creating world gen queue
+[21:42:08] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO] (WorldGenerationQueue) Created world gen queue
+[21:42:08] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO] (GeneratedFullDataSourceProvider) Set world gen queue for level [minecraft:overworld].
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:10] [DH-Full Data Migration Thread[0]/INFO] (DataMigratorV1) No migration necessary.
+[21:42:10] [Server thread/INFO] (AbstractDhServerLevel) Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_nether}] at [[LocalSaveStructure@(.\world\dimensions\minecraft\overworld\data;.\world\dimensions\minecraft\the_nether\data)]].
+[21:42:10] [Server thread/INFO] (instant-horizons) [IH] skipping non-overworld level [minecraft:the_nether] (DH's own generator handles it)
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [Server thread/INFO] (DatabaseUpdater) Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:10] [DH-Full Data Migration Thread[0]/INFO] (DataMigratorV1) No migration necessary.
+[21:42:10] [Server thread/INFO] (AbstractDhServerLevel) Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_end}] at [[LocalSaveStructure@(.\world\dimensions\minecraft\the_end\data;.\world\dimensions\minecraft\overworld\data;.\world\dimensions\minecraft\the_nether\data)]].
+[21:42:10] [Server thread/INFO] (instant-horizons) [IH] skipping non-overworld level [minecraft:the_end] (DH's own generator handles it)
+[21:42:10] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[21:42:10] [Server thread/INFO] (Minecraft) Preparing spawn area: 100%
+[21:42:10] [Server thread/INFO] (Minecraft) Time elapsed: 1815 ms
+[21:42:10] [Server thread/INFO] (Minecraft) Done (2.537s)! For help, type "help"
+[21:42:10] [Server thread/INFO] (Minecraft) Starting remote control listener
+[21:42:10] [Server thread/INFO] (Minecraft) Thread RCON Listener started
+[21:42:10] [Server thread/INFO] (Minecraft) RCON running on 0.0.0.0:25898
+[21:42:10] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:42:10] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:42:10] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:42:10] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:42:10] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:42:10] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:42:10] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:42:10] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO] (BatchGenerator) Batch Chunk Generator initialized
+[21:42:10] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO] (WorldGenerationQueue) Creating world gen queue
+[21:42:10] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO] (WorldGenerationQueue) Created world gen queue
+[21:42:10] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO] (GeneratedFullDataSourceProvider) Set world gen queue for level [minecraft:the_nether].
+[21:42:10] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO] (BatchGenerator) Batch Chunk Generator initialized
+[21:42:10] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO] (WorldGenerationQueue) Creating world gen queue
+[21:42:10] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO] (WorldGenerationQueue) Created world gen queue
+[21:42:10] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO] (GeneratedFullDataSourceProvider) Set world gen queue for level [minecraft:the_end].
+[21:42:13] [RCON Listener #1/INFO] (Minecraft) Thread RCON Client /127.0.0.1 started
+[21:42:13] [RCON Listener #1/INFO] (Minecraft) Thread RCON Client /127.0.0.1 started
+[21:42:13] [RCON Client /127.0.0.1 #2/INFO] (Minecraft) Thread RCON Client /127.0.0.1 shutting down
+[21:42:28] [Server thread/INFO] (Minecraft) [Rcon: Starting pregen. Progress will be in the server console.]
+[21:42:28] [Server thread/INFO] (PregenManager) Generated radius: 2 / 128 chunks (0 cps, 0.02%), ETA: 0s
+[21:42:28] [DH-World Gen Thread[0]/INFO] (instant-horizons) [IH] resolved block palette via DhApi.Delayed.wrapperFactory
+[21:42:28] [DH-World Gen Thread[15]/INFO] (instant-horizons) [IH] biome [ocean] -> BiomeProfile[cap=SAND, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:28] [DH-World Gen Thread[14]/INFO] (instant-horizons) [IH] biome [beach] -> BiomeProfile[cap=SAND, floor=SAND, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:28] [DH-World Gen Thread[13]/INFO] (instant-horizons) [IH] biome [old_growth_birch_forest] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=BIRCH, density=0.6, minHeight=8, maxHeight=12, canopyRadius=2]]
+[21:42:28] [DH-World Gen Thread[15]/INFO] (instant-horizons) [IH] generateLod #1 blockMin [128,0] detail [0] stride [4] gridPoints [17x17] densityEvalsSoFar [113589 this call approx, 114589 total]
+[21:42:28] [DH-World Gen Thread[8]/INFO] (instant-horizons) [IH] biome [forest] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=OAK, density=0.55, minHeight=5, maxHeight=8, canopyRadius=2]]
+[21:42:28] [DH-World Gen Thread[8]/INFO] (instant-horizons) [IH] biome [birch_forest] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=BIRCH, density=0.55, minHeight=6, maxHeight=9, canopyRadius=2]]
+[21:42:28] [DH-World Gen Thread[8]/INFO] (instant-horizons) [IH] biome [river] -> BiomeProfile[cap=GRASS, floor=SAND, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:28] [DH-World Gen Thread[6]/INFO] (instant-horizons) [IH] biome [meadow] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=OAK, density=0.01, minHeight=6, maxHeight=9, canopyRadius=2]]
+[21:42:28] [DH-World Gen Thread[12]/INFO] (instant-horizons) [IH] biome [plains] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=OAK, density=0.02, minHeight=5, maxHeight=8, canopyRadius=2]]
+[21:42:28] [DH-World Gen Thread[8]/INFO] (instant-horizons) [IH] biome [deep_ocean] -> BiomeProfile[cap=SAND, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:29] [DH-World Gen Thread[2]/INFO] (instant-horizons) [IH] biome [stony_shore] -> BiomeProfile[cap=STONE, floor=STONE, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:29] [DH-World Gen Thread[11]/INFO] (instant-horizons) [IH] biome [savanna_plateau] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=ACACIA, density=0.06, minHeight=5, maxHeight=7, canopyRadius=2]]
+[21:42:29] [DH-World Gen Thread[8]/INFO] (instant-horizons) [IH] biome [jungle] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=JUNGLE, density=0.85, minHeight=12, maxHeight=24, canopyRadius=2]]
+[21:42:29] [DH-World Gen Thread[13]/INFO] (instant-horizons) [IH] biome [lukewarm_ocean] -> BiomeProfile[cap=SAND, floor=SAND, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:29] [DH-World Gen Thread[10]/INFO] (instant-horizons) [IH] biome [savanna] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=ACACIA, density=0.06, minHeight=5, maxHeight=7, canopyRadius=2]]
+[21:42:29] [DH-World Gen Thread[9]/INFO] (instant-horizons) [IH] biome [cherry_grove] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=CHERRY, density=0.3, minHeight=7, maxHeight=10, canopyRadius=2]]
+[21:42:30] [DH-World Gen Thread[13]/INFO] (PregenManager) Generated radius: 24 / 128 chunks (1,067 cps, 3.64%), ETA: 59s
+[21:42:30] [DH-World Gen Thread[2]/INFO] (instant-horizons) [IH] biome [dark_forest] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=DARK_OAK, density=0.9, minHeight=6, maxHeight=9, canopyRadius=2]]
+[21:42:32] [DH-World Gen Thread[5]/INFO] (instant-horizons) [IH] biome [dripstone_caves] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:32] [DH-World Gen Thread[10]/INFO] (PregenManager) Generated radius: 34 / 128 chunks (1,121 cps, 7%), ETA: 54s
+[21:42:32] [DH-World Gen Thread[7]/INFO] (instant-horizons) [IH] biome [flower_forest] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=OAK, density=0.3, minHeight=5, maxHeight=8, canopyRadius=2]]
+[21:42:33] [DH-World Gen Thread[1]/INFO] (instant-horizons) [IH] biome [deep_cold_ocean] -> BiomeProfile[cap=SAND, floor=GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:33] [DH-World Gen Thread[8]/INFO] (instant-horizons) [IH] biome [cold_ocean] -> BiomeProfile[cap=SAND, floor=GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:33] [DH-World Gen Thread[6]/INFO] (instant-horizons) [IH] biome [taiga] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=SPRUCE, density=0.5, minHeight=8, maxHeight=13, canopyRadius=1]]
+[21:42:33] [DH-World Gen Thread[9]/INFO] (instant-horizons) [IH] biome [old_growth_spruce_taiga] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=SPRUCE, density=0.6, minHeight=12, maxHeight=20, canopyRadius=2]]
+[21:42:33] [DH-World Gen Thread[7]/INFO] (instant-horizons) [IH] biome [old_growth_pine_taiga] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=SPRUCE, density=0.6, minHeight=12, maxHeight=20, canopyRadius=2]]
+[21:42:33] [DH-World Gen Thread[13]/INFO] (instant-horizons) [IH] biome [deep_lukewarm_ocean] -> BiomeProfile[cap=SAND, floor=SAND, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:34] [DH-World Gen Thread[0]/INFO] (PregenManager) Generated radius: 41 / 128 chunks (1,092 cps, 10%), ETA: 53s
+[21:42:35] [DH-World Gen Thread[13]/INFO] (instant-horizons) [IH] biome [grove] -> BiomeProfile[cap=SNOW_BLOCK, floor=GRAVEL, band=NONE, snowLayer=false, frozenWater=true, trees=Trees[type=SPRUCE, density=0.3, minHeight=7, maxHeight=12, canopyRadius=1]]
+[21:42:36] [DH-World Gen Thread[15]/INFO] (instant-horizons) [IH] biome [sunflower_plains] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=OAK, density=0.02, minHeight=5, maxHeight=8, canopyRadius=2]]
+[21:42:36] [DH-World Gen Thread[3]/INFO] (PregenManager) Generated radius: 47 / 128 chunks (1,088 cps, 14%), ETA: 51s
+[21:42:36] [DH-World Gen Thread[11]/INFO] (instant-horizons) [IH] biome [bamboo_jungle] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=JUNGLE, density=0.7, minHeight=10, maxHeight=16, canopyRadius=1]]
+[21:42:36] [DH-World Gen Thread[3]/INFO] (instant-horizons) [IH] biome [sparse_jungle] -> BiomeProfile[cap=GRASS, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=Trees[type=JUNGLE, density=0.3, minHeight=9, maxHeight=14, canopyRadius=2]]
+[21:42:38] [DH-World Gen Thread[12]/INFO] (PregenManager) Generated radius: 53 / 128 chunks (1,091 cps, 17.1%), ETA: 49s
+[21:42:38] [DH-World Gen Thread[11]/INFO] (instant-horizons) [IH] biome [stony_peaks] -> BiomeProfile[cap=STONE, floor=DEPTH_SAND_GRAVEL, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:40] [DH-World Gen Thread[14]/INFO] (instant-horizons) [IH] biome [desert] -> BiomeProfile[cap=SAND, floor=SAND, band=SANDSTONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:40] [DH-World Gen Thread[6]/INFO] (PregenManager) Generated radius: 57.8 / 128 chunks (1,085 cps, 20.4%), ETA: 48s
+[21:42:41] [DH-World Gen Thread[8]/INFO] (instant-horizons) [IH] biome [warm_ocean] -> BiomeProfile[cap=SAND, floor=SAND, band=NONE, snowLayer=false, frozenWater=false, trees=null]
+[21:42:41] [DH-World Gen Thread[10]/INFO] (instant-horizons) [IH] biome [badlands] -> BiomeProfile[cap=RED_SAND, floor=SAND, band=TERRACOTTA, snowLayer=false, frozenWater=false, trees=null]
+[21:42:42] [DH-World Gen Thread[3]/INFO] (PregenManager) Generated radius: 62 / 128 chunks (1,085 cps, 24%), ETA: 46s
+[21:42:42] [DH-World Gen Thread[4]/INFO] (instant-horizons) [IH] section at blockMin [1024,960] is [1040] blocks out, beyond maxGenerationDistanceChunks [64]; submitting empty air (this is logged once)
+[21:42:44] [DH-World Gen Thread[8]/INFO] (PregenManager) Generated radius: 73 / 128 chunks (3,082 cps, 32%), ETA: 14s
+[21:42:46] [DH-World Gen Thread[14]/INFO] (PregenManager) Generated radius: 83 / 128 chunks (3,147 cps, 40%), ETA: 11s
+[21:42:48] [DH-World Gen Thread[7]/INFO] (PregenManager) Generated radius: 94 / 128 chunks (3,214 cps, 54%), ETA: 9s
+[21:42:50] [DH-World Gen Thread[3]/INFO] (PregenManager) Generated radius: 103 / 128 chunks (3,368 cps, 65%), ETA: 6s
+[21:42:52] [DH-World Gen Thread[11]/INFO] (PregenManager) Generated radius: 111 / 128 chunks (3,259 cps, 80%), ETA: 5s
+[21:42:54] [DH-World Gen Thread[1]/INFO] (PregenManager) Generated radius: 119 / 128 chunks (3,066 cps, 86%), ETA: 3s
+[21:42:56] [DH-World Gen Thread[4]/INFO] (PregenManager) Generated radius: 126 / 128 chunks (3,207 cps, 97%), ETA: 0s
+[21:42:57] [DH-World Gen Thread[1]/INFO] (Minecraft) [Rcon: Pregen is complete]
+[21:42:58] [Server thread/INFO] (Minecraft) [Rcon: Stopping the server]
+[21:42:58] [Server thread/INFO] (Minecraft) Stopping server
+[21:42:58] [Server thread/INFO] (Minecraft) Saving players
+[21:42:58] [Server thread/INFO] (Minecraft) Saving worlds
+[21:42:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:42:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:42:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:42:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:42:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:42:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:42:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Closing world gen queue
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Closing WorldGenerationQueue...
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Shutting down world generator thread pool...
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) World generator thread pool shutdown with [0] incomplete tasks.
+[21:42:58] [Server thread/INFO] (instant-horizons) [IH] generator closing. calls [4097] sampledGridColumns [295936] densityEvals [10630011] biomeSamples [295936] distinctBiomes [32] treesPlaced [49842] busySeconds(sum over threads) [200.1] sectionsBeyondDistanceCap [3073] callsByStride {4=1024}
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Finished closing WorldGenerationQueue
+[21:42:58] [Server thread/INFO] (AbstractDhServerLevel) Closed DHLevel for [Wrapped{ServerLevel[world]@minecraft:overworld}].
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Closing world gen queue
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Closing WorldGenerationQueue...
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Shutting down world generator thread pool...
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) World generator thread pool shutdown with [0] incomplete tasks.
+[21:42:58] [Server thread/INFO] (BatchGenerator) [BatchGenerator] shutting down...
+[21:42:58] [Server thread/INFO] (DistantHorizons-LOD World Gen) Closing [BatchGenerationEnvironment]
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Finished closing WorldGenerationQueue
+[21:42:58] [Server thread/INFO] (AbstractDhServerLevel) Closed DHLevel for [Wrapped{ServerLevel[world]@minecraft:the_nether}].
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Closing world gen queue
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Closing WorldGenerationQueue...
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Shutting down world generator thread pool...
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) World generator thread pool shutdown with [0] incomplete tasks.
+[21:42:58] [Server thread/INFO] (BatchGenerator) [BatchGenerator] shutting down...
+[21:42:58] [Server thread/INFO] (DistantHorizons-LOD World Gen) Closing [BatchGenerationEnvironment]
+[21:42:58] [Server thread/INFO] (WorldGenerationQueue) Finished closing WorldGenerationQueue
+[21:42:58] [Server thread/INFO] (AbstractDhServerLevel) Closed DHLevel for [Wrapped{ServerLevel[world]@minecraft:the_end}].
+[21:42:58] [Server thread/INFO] (AbstractDhWorld) Closed DhWorld of type [SERVER_ONLY].
+[21:42:58] [Server thread/INFO] (AbstractDhWorld) Closed DhWorld of type [SERVER_ONLY].
+[21:42:58] [Server thread/INFO] (PriorityTaskPicker) Shutting down PriorityTaskPicker thread pool...
+[21:42:58] [Server thread/INFO] (AbstractDhRepo) Closing all [3] database connections...
+[21:42:58] [Server thread/INFO] (AbstractDhRepo) Closing database connection: [jdbc:dh_sqlite:.\world\dimensions\minecraft\overworld\data\DistantHorizons.sqlite]
+[21:42:58] [Server thread/INFO] (AbstractDhRepo) Closing database connection: [jdbc:dh_sqlite:.\world\dimensions\minecraft\the_nether\data\DistantHorizons.sqlite]
+[21:42:58] [Server thread/INFO] (AbstractDhRepo) Closing database connection: [jdbc:dh_sqlite:.\world\dimensions\minecraft\the_end\data\DistantHorizons.sqlite]
+[21:42:58] [Server thread/INFO] (Minecraft) Thread RCON Listener stopped
+[21:42:58] [RCON Client /127.0.0.1 #3/INFO] (Minecraft) Thread RCON Client /127.0.0.1 shutting down
+[21:42:58] [Server thread/INFO] (Minecraft) Thread RCON Client /127.0.0.1 stopped
+
+[Incubating] Problems report is available at: file:///C:/Users/andre/instant-horizons/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 5s
+6 actionable tasks: 2 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

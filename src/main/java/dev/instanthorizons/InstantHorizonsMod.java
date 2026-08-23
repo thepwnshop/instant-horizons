@@ -83,7 +83,7 @@ public class InstantHorizonsMod implements ModInitializer
 				if (!config.enabled)
 				{
 					LOGGER.info("[IH] disabled in config/instant-horizons.json (enabled: false); NOT registering for level ["
-							+ levelName + "] — Distant Horizons' own generator will handle it");
+							+ levelName + "] - Distant Horizons' own generator will handle it");
 					return;
 				}
 

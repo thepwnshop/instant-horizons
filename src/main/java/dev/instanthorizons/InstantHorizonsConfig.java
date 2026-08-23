@@ -31,7 +31,7 @@ import java.nio.file.Path;
  * {@code config/instant-horizons.json}, parsed with the Gson that ships inside
  * Minecraft itself (no new dependencies), re-read on every level load so edits
  * apply on the next world (re)join without restarting the game. File-only for
- * v0.1 — no config screen.
+ * v0.1 - no config screen.
  *
  * <p>Unknown fields are ignored; a missing file is created with the defaults;
  * a malformed file logs one error and the defaults are used (the user's file
@@ -47,7 +47,7 @@ public final class InstantHorizonsConfig
 	public boolean enabled = true;
 
 	/**
-	 * How far out (in chunks, Chebyshev distance from the nearest player — or
+	 * How far out (in chunks, Chebyshev distance from the nearest player - or
 	 * the world spawn when nobody is online) Instant Horizons claims terrain.
 	 * Sections beyond the cap are submitted as empty air instead of terrain.
 	 * The default (512) matches the largest DH render distance the v0.1 demo

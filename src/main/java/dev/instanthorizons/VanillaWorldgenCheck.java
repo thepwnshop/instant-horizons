@@ -39,28 +39,28 @@ import java.util.Set;
  *
  * <p>Three checks, cheapest first:
  * <ol>
- * <li><b>Generator class</b> — must be exactly the vanilla
+ * <li><b>Generator class</b> - must be exactly the vanilla
  *     {@link NoiseBasedChunkGenerator} (superflat, debug and modded generator
  *     types fail here).</li>
- * <li><b>Noise-settings key</b> — the generator's
+ * <li><b>Noise-settings key</b> - the generator's
  *     {@link NoiseGeneratorSettings} holder must be registered under a vanilla
  *     overworld key ({@code minecraft:overworld} / {@code large_biomes} /
- *     {@code amplified} — all three drive terrain through the same router our
+ *     {@code amplified} - all three drive terrain through the same router our
  *     sampler reads, so all three are supported).</li>
- * <li><b>Density fingerprint</b> — worldgen datapacks (e.g. Terralith)
+ * <li><b>Density fingerprint</b> - worldgen datapacks (e.g. Terralith)
  *     typically KEEP the {@code minecraft:overworld} key and override the
  *     json behind it, so key equality proves nothing. Instead, a reference
  *     {@link RandomState} is built from the game's own built-in (code-side,
  *     datapack-independent) registries via {@link VanillaRegistries} with the
  *     level's seed, and {@code finalDensity} is evaluated at a fixed probe
  *     grid on both routers. Any mismatch means the effective density-function
- *     DAG differs from vanilla — regardless of which json file (noise
+ *     DAG differs from vanilla - regardless of which json file (noise
  *     settings, referenced density function, or noise parameters) a datapack
  *     modified.</li>
  * </ol>
  *
  * <p>The check is deliberately fail-closed: if it cannot be evaluated (e.g. a
- * future MC version moves {@code VanillaRegistries}), the mod stands down —
+ * future MC version moves {@code VanillaRegistries}), the mod stands down  - 
  * "no far terrain from us" is always safer than "wrong far terrain".
  */
 public final class VanillaWorldgenCheck
@@ -74,7 +74,7 @@ public final class VanillaWorldgenCheck
 	private static final int[] PROBE_XZ = {-7907, -1013, 0, 997, 8191};
 	private static final int[] PROBE_Y = {-60, -32, 0, 63, 128, 200, 316};
 
-	/** finalDensity is deterministic double math — identical DAGs match bit-for-bit; this only absorbs benign float noise */
+	/** finalDensity is deterministic double math - identical DAGs match bit-for-bit; this only absorbs benign float noise */
 	private static final double TOLERANCE = 1.0e-6;
 
 	private VanillaWorldgenCheck() { }
@@ -129,7 +129,7 @@ public final class VanillaWorldgenCheck
 						{
 							return "the level's density functions differ from vanilla [" + settingsKey.identifier()
 									+ "] (finalDensity at [" + x + "," + y + "," + z + "] is [" + actualDensity
-									+ "], vanilla would be [" + expectedDensity + "]) — a worldgen datapack or mod is active";
+									+ "], vanilla would be [" + expectedDensity + "]) - a worldgen datapack or mod is active";
 						}
 					}
 				}

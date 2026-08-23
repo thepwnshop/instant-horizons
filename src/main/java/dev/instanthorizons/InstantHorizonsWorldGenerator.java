@@ -51,7 +51,7 @@ import java.util.function.Consumer;
 /**
  * Generator core (tasks 1.2 + 1.3): for each requested 64x64-data-column
  * section, samples the vanilla noise router's {@code finalDensity} on a coarse
- * stride grid (top-down vertical scan refined by bisection — the method proven
+ * stride grid (top-down vertical scan refined by bisection - the method proven
  * by the phase0 stride experiment), samples the climate router's biome on a
  * finer companion grid, bilinearly interpolates surface heights to every
  * column, and emits [stone body, per-biome band/cap/snow (see
@@ -62,7 +62,7 @@ import java.util.function.Consumer;
  * <p>The stride is chosen per section from the Chebyshev distance to the
  * nearest player (see {@link #STRIDE_DISTANCE_TABLE}); the speed win lives in
  * the stride, not the detail level (DH always requests data detail 0 for
- * near-field sections, so a coarse-only generator is not an option — Stage 0.4
+ * near-field sections, so a coarse-only generator is not an option - Stage 0.4
  * finding).
  *
  * <p>Thread safety: DH calls {@link #generateLod} concurrently from its world
@@ -87,7 +87,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	 * to the nearest online player; when no players are online (e.g. a
 	 * headless {@code /dh pregen}), the world spawn point is the reference.
 	 * The distance is re-evaluated on every {@code generateLod} call
-	 * (stateless — nothing is cached across calls).
+	 * (stateless - nothing is cached across calls).
 	 * <pre>
 	 *   distance <= 1024 blocks -> stride  4
 	 *   distance <= 2048 blocks -> stride  8
@@ -109,7 +109,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	 * Biome sampling grid spacing in blocks (task 2.2). Sampled independently
 	 * of (and finer than) the height stride because one climate sample costs
 	 * roughly half a density eval while a height column costs ~36 of them
-	 * (phase0 color pass: biome sampling added 1.4% at stride 8) — so an
+	 * (phase0 color pass: biome sampling added 1.4% at stride 8) - so an
 	 * 8-block biome grid keeps forest/desert/ocean boundaries reasonably crisp
 	 * even in far stride-32 sections at negligible cost.
 	 */
@@ -127,7 +127,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	/**
 	 * Land steeper than this (blocks of rise per block, from the interpolated
 	 * height field's local gradient) reads as exposed rock: the biome cap is
-	 * replaced with stone (grass-family caps). Near-vertical only — LOD cliff
+	 * replaced with stone (grass-family caps). Near-vertical only - LOD cliff
 	 * FACES already render stone from the body datapoints, and iter02 showed
 	 * a lower threshold (1.6) paints ordinary hills with gray terraces that
 	 * the truth side keeps grassy.
@@ -276,7 +276,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		int blockMinZ = chunkPosMinZ * 16;
 		int sectionBlockWidth = width * columnBlockWidth;
 
-		// ---- task 3.4: distance cap — beyond maxGenerationDistanceChunks we
+		// ---- task 3.4: distance cap - beyond maxGenerationDistanceChunks we
 		// claim nothing. DH's queue contract does not let a generator decline a
 		// section (Stage 0.4), and the pooled data source may carry another
 		// section's columns, so beyond-cap sections are explicitly filled with
@@ -328,7 +328,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		}
 		this.sampledColumnCount.addAndGet((long) gridPoints * gridPoints);
 
-		// ---- task 2.2: biome grid (independent, finer stride — see BIOME_STRIDE_BLOCKS) ----
+		// ---- task 2.2: biome grid (independent, finer stride - see BIOME_STRIDE_BLOCKS) ----
 		int bStrideCols = Math.max(1, Math.min(stride, BIOME_STRIDE_BLOCKS) / columnBlockWidth);
 		int bGridPoints = width / bStrideCols + 1;
 		BiomeEntry[] biomeGrid = new BiomeEntry[bGridPoints * bGridPoints];
@@ -339,7 +339,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 			{
 				int x = blockMinX + (i * bStrideCols * columnBlockWidth);
 				// biome is sampled AT the estimated surface height so mountain
-				// biomes (grove/peaks) resolve correctly in 3D biome space —
+				// biomes (grove/peaks) resolve correctly in 3D biome space  - 
 				// but never below sea level: water tint must come from the
 				// biome at the sea surface (sampling at ocean-floor depth hits
 				// cave/wrong biomes and mis-colors the water, seen in iter01)
@@ -532,7 +532,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	 * slopes), optional snow layer, water fill to sea level below the sea
 	 * surface, lit air above.
 	 *
-	 * <p>NOTE: the cap/water/air datapoints carry skyLight 15 — DH shades LOD
+	 * <p>NOTE: the cap/water/air datapoints carry skyLight 15 - DH shades LOD
 	 * surfaces from the datapoint's own stored light, so a dark cap renders as
 	 * black terrain (verified in-game in Stage 1; DH's own test generator
 	 * lights its solid column the same way).
@@ -549,7 +549,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 		{
 			// submerged: biome floor material + water up to sea level.
 			// task 2.5: the floor's sky light falls off with depth like
-			// water-attenuated vanilla lighting — a fully-lit floor shines
+			// water-attenuated vanilla lighting - a fully-lit floor shines
 			// through DH's transparent water and turned the deep ocean
 			// purple-gray in iter02; dark deep floors read as deep blue.
 			int depth = this.seaLevel - surfaceY;
@@ -559,7 +559,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 				out.add(DhApiTerrainDataPoint.create((byte) 0, 0, 0, 0, surfaceRel, pal.stone, biome));
 			}
 			out.add(DhApiTerrainDataPoint.create((byte) 0, 0, floorLight, surfaceRel, surfaceRel + 1, pal.floor(profile.floor(), depth), biome));
-			// task 2.5: frozen biomes cap the sea with ice — but only where
+			// task 2.5: frozen biomes cap the sea with ice - but only where
 			// vanilla's own per-position freeze test agrees (frozen oceans use
 			// a temperature-modifier noise that leaves large swathes liquid;
 			// iter03's uniform ice painted whole biomes solid pale blue)
@@ -846,7 +846,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 	/**
 	 * Local slope (blocks of rise per horizontal block) at a column, from
 	 * central differences of the bilinearly interpolated height field. Inside
-	 * a stride cell this equals the cell's gradient — coarse but sufficient to
+	 * a stride cell this equals the cell's gradient - coarse but sufficient to
 	 * classify cliff faces at LOD scale.
 	 */
 	private double slopeAt(double[] grid, int gridPoints, int strideCols, int columnBlockWidth, int x, int z, int width)
@@ -872,7 +872,7 @@ public class InstantHorizonsWorldGenerator implements IDhApiWorldGenerator
 
 	/**
 	 * Real biome id -> DH biome wrapper (via the wrapper factory's
-	 * {@code Object[]} overload — takes the {@code Holder<Biome>} directly, no
+	 * {@code Object[]} overload - takes the {@code Holder<Biome>} directly, no
 	 * string round-trip) + our per-biome appearance profile. Falls back to a
 	 * plains wrapper / default profile on any resolution failure.
 	 */

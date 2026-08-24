@@ -15,6 +15,10 @@ world join.
 
 ![Seed-generated horizon 40 seconds after joining a fresh world](docs/img/horizon-40s.png)
 
+## Links
+
+Source: https://github.com/thepwnshop/instant-horizons · Issues: https://github.com/thepwnshop/instant-horizons/issues
+
 ## Install
 
 **Modrinth (recommended):** install *Instant Horizons* alongside *Distant Horizons* with your
